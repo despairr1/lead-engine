@@ -1,0 +1,2150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Engine · Bint and Associates</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f3a93'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Inter,Arial,sans-serif' font-size='18' font-weight='700' fill='white'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Type scale: 11 (overline only) / 12 / 13 / 14 / 18 / 24. Radii: 6 / 8 / 12. */
+  :root {
+    --bg: #f4f5f7; --surface: #ffffff; --surface-2: #f8f9fb; --surface-3: #eef0f4;
+    --text: #0f172a; --text-2: #3f4b5e; --text-3: #5b6677; --line: #e3e6eb; --line-strong: #c9ced8;
+    --brand: #1f3a93; --brand-hover: #182f7a; --brand-soft: #e9eefb; --on-brand: #ffffff; --ring: rgba(31,58,147,.25);
+    --success: #0c6b44; --success-soft: #e6f4ed; --warn: #92400e; --warn-soft: #fdf3e1; --danger: #b42318; --danger-soft: #fdecea;
+    --console-bg: #0b1220; --console-text: #cbd5e1;
+    --s-found: #5b6677; --s-checked: #6d28d9; --s-email: #0b6a85; --s-review: #92400e; --s-approved: #1f3a93;
+    --s-sent: #0c6b44; --s-replied: #0c6b44; --s-closed: #5b6677; --s-skip: #5f6b7d; --s-fail: #b42318;
+    --shadow-sm: 0 1px 2px rgba(16,24,40,.05); --shadow-lg: 0 24px 48px -12px rgba(16,24,40,.28);
+    --r-sm: 6px; --r: 8px; --r-lg: 12px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0f17; --surface: #121826; --surface-2: #171f2f; --surface-3: #1e2738;
+      --text: #e7eaf0; --text-2: #b4bccb; --text-3: #8d98ab; --line: #232c3e; --line-strong: #344056;
+      --brand: #7c9ff5; --brand-hover: #94b0f7; --brand-soft: rgba(124,159,245,.14); --on-brand: #0b0f17; --ring: rgba(124,159,245,.4);
+      --success: #4ad295; --success-soft: rgba(74,210,149,.12); --warn: #f2b04a; --warn-soft: rgba(242,176,74,.12); --danger: #f98080; --danger-soft: rgba(249,128,128,.12);
+      --console-bg: #070b13; --console-text: #c7d0dd;
+      --s-found: #9aa5b6; --s-checked: #b39dfb; --s-email: #56c5e6; --s-review: #f2b04a; --s-approved: #7c9ff5;
+      --s-sent: #4ad295; --s-replied: #4ad295; --s-closed: #9aa5b6; --s-skip: #9aa5b6; --s-fail: #f98080;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.4); --shadow-lg: 0 28px 56px -16px rgba(0,0,0,.7);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--brand); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  h1, h2, h3, p { margin: 0; }
+  .overline { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); }
+  .muted { color: var(--text-3); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--r); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-sm); transition: background .12s, border-color .12s; }
+  .btn:hover:not(:disabled) { background: var(--surface-2); border-color: var(--text-3); }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+  .btn.primary:hover:not(:disabled) { background: var(--brand-hover); border-color: var(--brand-hover); }
+  .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+  .btn.danger:hover:not(:disabled) { background: var(--danger-soft); border-color: var(--danger); }
+  .btn.sm { height: 30px; padding: 0 10px; font-size: 12px; }
+  .btn.ghost { border-color: transparent; box-shadow: none; background: transparent; color: var(--text-2); }
+  .btn.ghost:hover:not(:disabled) { background: var(--surface-3); border-color: transparent; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+  .kbd { padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font-size: 11px; opacity: .75; }
+
+  /* Fields */
+  label.field { display: grid; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+  input[type=text], input[type=number], input[type=search], input[type=email], input[type=password], input[type=url], input[type=datetime-local], textarea, select { width: 100%; height: 36px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--text); font-size: 13px; transition: border-color .12s, box-shadow .12s; }
+  input::placeholder, textarea::placeholder { color: var(--text-3); }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--ring); }
+  textarea { height: auto; padding: 10px 12px; line-height: 1.6; resize: vertical; }
+  label.check { display: flex; align-items: flex-start; gap: 10px; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+  label.check input { margin: 3px 0 0; width: 15px; height: 15px; accent-color: var(--brand); flex: none; }
+
+  /* Top bar */
+  .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 28px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .mark { width: 28px; height: 28px; border-radius: 7px; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+  .wordmark { font-weight: 600; font-size: 14px; letter-spacing: -.01em; }
+  .wordmark span { color: var(--text-3); font-weight: 400; margin-left: 8px; font-size: 13px; }
+  .topbar .grow { flex: 1; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-2); font-weight: 500; font-size: 12px; white-space: nowrap; }
+  .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+  .pill.running { background: var(--brand-soft); border-color: transparent; color: var(--brand); }
+  .pill.running::before { background: var(--brand); animation: pulse 1.4s ease-in-out infinite; }
+  .pill.err::before { background: var(--danger); }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  /* Page */
+  main { max-width: 1440px; margin: 0 auto; padding: 24px 28px 56px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .head h1 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+  .head p { margin-top: 4px; color: var(--text-2); font-size: 14px; }
+  .head p b { font-weight: 600; color: var(--text); }
+  .head-actions { display: flex; gap: 8px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+
+  /* Banners */
+  .banner { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: var(--r-lg); border: 1px solid; font-size: 13px; }
+  .banner.block { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+  .banner.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+  .banner ul { margin: 4px 0 0; padding-left: 18px; }
+  .banner li { margin: 2px 0; }
+  .banner .btn { margin-left: auto; flex: none; }
+  .banner summary { cursor: pointer; font-weight: 600; }
+
+  /* Progress */
+  .progress { padding: 14px 18px; display: grid; gap: 10px; }
+  .progress-head { display: flex; align-items: center; gap: 12px; }
+  .progress-head b { font-size: 14px; font-weight: 600; }
+  .progress-head .btn { margin-left: auto; }
+  .bar { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--brand); border-radius: 999px; transition: width .4s; }
+  .bar.unknown span { width: 30%; animation: slide 1.6s ease-in-out infinite; }
+  @keyframes slide { 0% { margin-left: -30%; } 100% { margin-left: 100%; } }
+  .progress.failed .bar span { background: var(--danger); }
+  .progress.done .bar span { background: var(--success); }
+  .progress p { font-size: 13px; color: var(--text-2); }
+  .progress details summary { cursor: pointer; font-size: 12px; color: var(--text-3); width: max-content; }
+  pre.log { background: var(--console-bg); color: var(--console-text); border-radius: var(--r); padding: 12px 14px; margin: 8px 0 0; max-height: 260px; overflow: auto; font: 12px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+
+  /* Stage strip: the flow left to right, each stage with its count and the step that moves leads on */
+  .stages { display: flex; align-items: stretch; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow-x: auto; }
+  .stage { position: relative; flex: 1 1 0; min-width: 118px; display: grid; grid-template-rows: auto auto 1fr; gap: 2px; padding: 12px 14px 12px; border-right: 1px solid var(--line); }
+  .stage:last-child { border-right: 0; }
+  .stage.side { flex: 0 1 104px; min-width: 96px; background: var(--surface-2); }
+  .stage.first-side { border-left: 3px solid var(--line); }
+  .stage .pick { display: grid; gap: 2px; border-radius: var(--r-sm); margin: -4px -6px 0; padding: 4px 6px; }
+  .stage .pick:hover { background: var(--surface-3); }
+  .stage.active { background: var(--brand-soft); box-shadow: inset 0 -2px 0 var(--brand); }
+  .stage .n { font-size: 24px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+  .stage .l { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text-2); line-height: 1.3; }
+  .stage .l::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; }
+  .stage .sub { font-size: 12px; color: var(--text-3); }
+  .stage .btn { margin-top: 8px; align-self: end; width: 100%; }
+
+  /* Leads table */
+  .toolbar { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .search { position: relative; flex: 1 1 260px; max-width: 340px; }
+  .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-3); pointer-events: none; }
+  .search input { padding-left: 34px; }
+  .toolbar select { width: auto; min-width: 150px; }
+  .toolbar .count { color: var(--text-3); font-size: 12px; margin-left: auto; }
+  .chipx { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); font-size: 12px; font-weight: 600; }
+  .chipx button { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; line-height: 1; }
+  .chipx button:hover { background: color-mix(in srgb, var(--brand) 18%, transparent); }
+  .menu { position: relative; }
+  .menu summary { list-style: none; }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu .items { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 300px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); display: grid; }
+  .menu .items button { display: grid; gap: 1px; padding: 8px 10px; border-radius: var(--r-sm); font-size: 13px; font-weight: 500; }
+  .menu .items button:hover:not(:disabled) { background: var(--surface-3); }
+  .menu .items button:disabled { opacity: .5; cursor: not-allowed; }
+  .menu .items small { font-weight: 400; color: var(--text-3); font-size: 12px; white-space: normal; }
+  .table-wrap { overflow: auto; max-height: calc(100vh - 150px); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 960px; }
+  col.c-biz { width: 23%; } col.c-stage { width: 150px; } col.c-contact { width: 22%; } col.c-fit { width: 70px; } col.c-google { width: 100px; }
+  th { position: sticky; top: 0; z-index: 1; text-align: left; padding: 0; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+  th > button, th > span { display: flex; align-items: center; gap: 4px; width: 100%; padding: 9px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); }
+  th > button:hover { color: var(--text); }
+  th[aria-sort=ascending] > button::after { content: "↑"; } th[aria-sort=descending] > button::after { content: "↓"; }
+  th:first-child > *, td:first-child { padding-left: 16px; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 13px; overflow: hidden; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--surface-2); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .rowlink { display: block; max-width: 100%; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rowlink:hover { color: var(--brand); }
+  .sub1 { color: var(--text-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flaw { color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .flaw::first-letter { text-transform: uppercase; }
+  .ellip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--c); background: color-mix(in srgb, var(--c) 11%, transparent); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent); white-space: nowrap; }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+  .note { font-size: 12px; color: var(--text-3); margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .note.bad { color: var(--danger); }
+  .flag { color: var(--warn); font-size: 12px; font-weight: 600; }
+  .star { color: #b7791f; font-size: 11px; margin-right: 2px; }
+  .fit { display: inline-block; min-width: 30px; text-align: center; padding: 1px 6px; border-radius: var(--r-sm); font-weight: 600; font-size: 12px; background: var(--surface-3); color: var(--text-2); }
+  .fit.hi { background: var(--success-soft); color: var(--success); }
+  .fit.lo { background: var(--danger-soft); color: var(--danger); }
+  .empty { padding: 56px 20px; text-align: center; color: var(--text-3); display: grid; gap: 12px; justify-items: center; }
+  .empty b { color: var(--text); font-size: 14px; }
+
+  /* Dialogs */
+  dialog { border: 1px solid var(--line); background: var(--surface); color: var(--text); padding: 0; box-shadow: var(--shadow-lg); }
+  dialog::backdrop { background: rgba(15,23,42,.5); }
+  dialog.modal { width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px); border-radius: var(--r-lg); }
+  dialog.modal.wide { width: min(1080px, calc(100% - 32px)); }
+  dialog.modal.small { width: min(440px, calc(100% - 32px)); }
+  dialog[open] { display: flex; flex-direction: column; }
+  .d-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 22px 14px; border-bottom: 1px solid var(--line); }
+  .d-head h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+  .d-head .muted { font-size: 13px; }
+  .d-head .x { margin-left: auto; flex: none; }
+  .d-body { flex: 1 1 auto; min-height: 0; padding: 18px 22px; overflow: auto; display: grid; gap: 14px; align-content: start; }
+  .d-foot { display: flex; gap: 8px; align-items: center; justify-content: flex-end; padding: 12px 22px; border-top: 1px solid var(--line); background: var(--surface-2); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+  .d-foot .left { margin-right: auto; }
+  dialog.sheet { margin: 0 0 0 auto; height: 100%; max-height: 100%; width: min(640px, 100%); border-width: 0 0 0 1px; border-radius: 0; }
+  dialog.sheet .d-foot { border-radius: 0; flex-wrap: wrap; justify-content: flex-start; }
+  h3.sec { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin-top: 8px; }
+  dl { display: grid; grid-template-columns: 150px 1fr; margin: 0; font-size: 13px; }
+  dt, dd { padding: 6px 0; border-top: 1px solid var(--line); }
+  dt:first-of-type, dd:first-of-type { border-top: 0; }
+  dt { color: var(--text-3); }
+  dd { margin: 0; word-break: break-word; }
+  .callout { padding: 10px 14px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); border-left: 3px solid var(--c, var(--brand)); font-size: 13px; }
+  .callout.warn { --c: var(--warn); background: var(--warn-soft); }
+  .callout::first-letter { text-transform: uppercase; }
+  .email-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.6; margin: 0; }
+  ul.plain { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 13px; }
+  ul.plain li { margin: 3px 0; }
+  ul.plain li::first-letter { text-transform: uppercase; }
+  .shot { display: block; width: 180px; border: 1px solid var(--line); border-radius: var(--r); }
+  .outcomes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .outcomes .btn[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+
+  /* Review workspace */
+  #review .rv-bar { height: 3px; background: var(--surface-3); }
+  #review .rv-bar span { display: block; height: 100%; background: var(--brand); transition: width .2s; }
+  .rv-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 0; flex: 1; }
+  .rv-side { padding: 18px 20px; border-right: 1px solid var(--line); background: var(--surface-2); overflow: auto; display: grid; gap: 12px; align-content: start; }
+  .rv-main { padding: 18px 22px; overflow: auto; display: grid; gap: 12px; align-content: start; }
+  .rv-to { font-size: 13px; color: var(--text-2); }
+  .rv-to b { color: var(--text); font-weight: 600; }
+  #rvBody { field-sizing: content; min-height: 200px; max-height: 46vh; }
+  .rv-row { display: flex; gap: 8px; }
+  .rv-row input { flex: 1; }
+  .rv-sig summary { cursor: pointer; font-size: 12px; color: var(--text-3); }
+  .rv-sig pre { margin: 8px 0 0; padding: 10px 12px; color: var(--text-3); white-space: pre-wrap; font-family: inherit; font-size: 12px; line-height: 1.5; background: var(--surface-2); border: 1px dashed var(--line-strong); border-radius: var(--r); }
+  .rv-done { text-align: center; padding: 48px 24px; display: grid; gap: 10px; justify-items: center; }
+
+  /* Forms in dialogs */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid2 .wide { grid-column: span 2; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 10px; }
+  fieldset legend { padding: 0; margin-bottom: 2px; font-size: 14px; font-weight: 600; }
+  fieldset .hint { font-size: 12px; color: var(--text-3); margin-top: -6px; }
+  #types { display: flex; flex-wrap: wrap; gap: 6px; }
+  #types .group { flex-basis: 100%; margin-top: 4px; }
+  .chip { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--text-2); cursor: pointer; user-select: none; }
+  .chip:hover { border-color: var(--text-3); color: var(--text); }
+  .chip:has(input:checked) { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+  .chip input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .chip:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 1px; }
+  table.res { min-width: 0; table-layout: auto; }
+  table.res th { position: static; padding: 8px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); }
+  table.res td { padding: 8px 10px; }
+  table.res tbody tr { cursor: default; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .tile { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r); }
+  .tile b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+
+  /* Toasts */
+  #toasts { position: fixed; right: 20px; bottom: 20px; z-index: 100; display: grid; gap: 8px; width: min(420px, calc(100% - 40px)); }
+  .toast { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: var(--r); background: var(--text); color: var(--bg); font-size: 13px; box-shadow: var(--shadow-lg); }
+  .toast.error { background: var(--danger); color: #fff; }
+  @media (prefers-color-scheme: dark) { .toast.error { color: #1a0505; } }
+  .toast span { flex: 1; }
+  .toast button { font-weight: 600; text-decoration: underline; flex: none; }
+
+  /* --- App shell: the page never scrolls; the table does. --- */
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; }
+  main { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 14px; overflow: auto; padding-bottom: 20px; }
+  main > * { flex: none; min-width: 0; }
+  main > .leads { flex: 1 1 320px; min-height: 320px; display: flex; flex-direction: column; }
+  .table-wrap { flex: 1 1 auto; min-height: 0; max-height: none; }
+  .legend { padding: 8px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-3); }
+  .btn:active:not(:disabled) { background: var(--surface-3); }
+  .btn.primary:active:not(:disabled) { background: var(--brand-hover); filter: brightness(.94); }
+  .btn svg, .ico { width: 15px; height: 15px; flex: none; }
+  .btn.icon { width: 32px; padding: 0; }
+  .link { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+  .link:hover { text-decoration-color: currentColor; }
+
+  /* Disclosures: one chevron everywhere instead of the browser's triangle. */
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary.disc::before { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 9px 2px 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+  details[open] > summary.disc::before { transform: rotate(45deg); }
+
+  /* Setup: one quiet row; colour only on the dot. */
+  .setupbar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); font-size: 13px; box-shadow: var(--shadow-sm); }
+  .setupbar > summary { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; min-height: 44px; }
+  .setupbar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: none; }
+  .setupbar[data-level=block] .dot { background: var(--danger); }
+  .setupbar .what { flex: 1; color: var(--text-2); }
+  .setupbar .what b { color: var(--text); font-weight: 600; }
+  .setupbar ul { margin: 0; padding: 4px 16px 12px 44px; color: var(--text-2); display: grid; gap: 4px; }
+  .setupbar li.block { color: var(--text); }
+
+  /* Stage strip: one row per stage, the action only when there is something to act on. */
+  :root { --s-sent: #0f766e; --s-replied: #15803d; --s-closed: #7c6a58; --s-skip: #78716c; }
+  @media (prefers-color-scheme: dark) { :root { --s-sent: #2dd4bf; --s-replied: #4ade80; --s-closed: #c4b5a5; --s-skip: #d6c7b8; } }
+  .stages { flex-wrap: wrap; gap: 1px; background: var(--line); overflow: hidden; } /* wraps on a narrow window instead of squeezing or scrolling */
+  .stage { display: flex; align-items: center; gap: 6px; flex: 1 0 auto; padding: 8px 10px; min-height: 64px; border-right: 0; background: var(--surface); }
+  .parked { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .parked .chip { gap: 6px; background: none; }
+  .parked .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+  .parked .chip b { font-weight: 600; color: var(--text); }
+  .parked .chip[aria-pressed=true] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+  .stage.first-side { border-left: 1px solid var(--line-strong); }
+  .stage .pick { flex: 1 1 auto; margin: 0 0 0 -6px; padding: 4px 6px; white-space: nowrap; text-align: left; }
+  .stage .n { font-size: 20px; }
+  .stage .l { font-size: 12px; }
+  .stage .l small { color: var(--text-3); font-weight: 400; display: block; font-size: 11px; }
+  .stage .btn { margin: 0; width: auto; flex: none; }
+  .badge.solid { background: var(--c); border-color: var(--c); color: #fff; }
+  .badge.solid::before { background: #fff; }
+  @media (prefers-color-scheme: dark) { .badge.solid { color: #06210f; } .badge.solid::before { background: #06210f; } }
+
+  /* Results */
+  table.res { table-layout: fixed; width: 100%; }
+  table.res th:first-child, table.res td:first-child { width: 34%; padding-left: 10px; text-align: left; }
+  table.res th, table.res td { text-align: right; }
+  .tile b small { display: block; font-size: 12px; font-weight: 500; color: var(--text-3); letter-spacing: 0; }
+
+  /* Evidence picture: bounded, opens full size in a new tab. */
+  .shot { width: 180px; max-height: 320px; object-fit: cover; object-position: top; }
+  .sigbox { margin: 0; padding: 10px 16px; border: 1px dashed var(--line-strong); border-top: 0; border-radius: 0 0 var(--r) var(--r); color: var(--text-3); white-space: pre-wrap; font-family: inherit; font-size: 12px; line-height: 1.5; }
+  .email-box.has-sig { border-radius: var(--r) var(--r) 0 0; }
+
+  /* Outcome: one segmented control. */
+  .outcomes { gap: 0; }
+  .outcomes .btn { border-radius: 0; margin-left: -1px; box-shadow: none; }
+  .outcomes .btn:first-child { border-radius: var(--r) 0 0 var(--r); margin-left: 0; }
+  .outcomes .btn.last { border-radius: 0 var(--r) var(--r) 0; }
+  .outcomes .btn.ghost { margin-left: 8px; border-radius: var(--r); }
+  dialog.settings { width: min(900px, calc(100% - 32px)); height: min(680px, calc(100% - 32px)); }
+  #setBody { padding: 0; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0; overflow: hidden; align-content: stretch; }
+  .set-nav { display: grid; align-content: start; gap: 2px; padding: 14px 10px; border-right: 1px solid var(--line); background: var(--surface-2); overflow: auto; }
+  .set-nav button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 12px; border: 0; border-radius: var(--r); background: none; color: var(--text-2); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+  .set-nav button:hover { background: var(--surface-3); color: var(--text); }
+  .set-nav button[aria-current="true"] { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .set-nav .n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; }
+  .set-pane { padding: 20px 24px; overflow: auto; min-width: 0; }
+  .set-pane section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+  .set-pane section[hidden] { display: none; }
+  .set-pane h3 { font-size: 16px; font-weight: 600; }
+  .set-pane .hint { margin-top: -8px; }
+  .checklist { display: grid; gap: 8px; padding: 0; list-style: none; }
+  .checklist li { padding: 10px 12px; border-radius: var(--r); border: 1px solid var(--line); background: var(--warn-soft); font-size: 13px; color: var(--text-2); }
+  .checklist li.block { background: var(--danger-soft); }
+  .secret-field { display: grid; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+  .secret { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 3px 4px 3px 12px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); }
+  .secret:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px var(--ring); }
+  .secret > * { display: none; }
+  .secret input { flex: 1; height: 28px; padding: 0; border: 0; background: none; box-shadow: none !important; font-family: ui-monospace, Consolas, monospace; }
+  .secret .dots { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; letter-spacing: 2px; color: var(--text-3); }
+  .secret input { min-width: 0; }
+  .secret .tag { font-size: 12px; font-weight: 600; color: var(--success); margin-right: 4px; }
+  .secret .gone { flex: 1; font-size: 13px; color: var(--danger); }
+  .secret[data-state="saved"] :is(.dots, .tag, [data-act="replace"], [data-act="remove"]),
+  .secret[data-state="edit"] :is(input, [data-act="show"]),
+  .secret[data-state="edit"][data-had] [data-act="cancel"],
+  .secret[data-state="remove"] :is(.gone, [data-act="undo"]) { display: inline-flex; }
+  #openSettings[data-n]::after { content: attr(data-n); min-width: 18px; height: 18px; margin-left: 2px; padding: 0 5px; border-radius: 999px; background: var(--warn); color: #fff; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; }
+  @media (max-width: 700px) {
+    #setBody { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .set-nav { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .set-nav button { width: auto; white-space: nowrap; }
+    .set-pane { padding: 16px; }
+    .set-pane .grid2 { grid-template-columns: minmax(0, 1fr); }
+    dialog.settings .d-foot { flex-wrap: wrap; }
+    dialog.settings .d-foot .left { width: 100%; }
+  }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--text-3); }
+
+  /* Loading rows */
+  .skel { height: 14px; border-radius: 4px; background: linear-gradient(90deg, var(--surface-3) 25%, var(--surface-2) 50%, var(--surface-3) 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+
+  /* Dialogs arrive, they do not pop. */
+  dialog { opacity: 0; transition: opacity .16s ease, transform .16s ease, overlay .16s allow-discrete, display .16s allow-discrete; }
+  dialog[open] { opacity: 1; }
+  dialog::backdrop { opacity: 0; transition: opacity .16s ease, overlay .16s allow-discrete, display .16s allow-discrete; }
+  dialog[open]::backdrop { opacity: 1; }
+  @starting-style { dialog[open]::backdrop { opacity: 0; } }
+  .fit.todo { background: var(--surface-3); color: var(--text-3); }
+  @starting-style { dialog[open] { opacity: 0; transform: translateY(8px); } dialog.sheet[open] { transform: translateX(24px); } }
+  /* Toasts live inside the open dialog (anything outside a modal dialog cannot be clicked), so they sit above its content. */
+  #toasts { z-index: 1000; }
+  #toasts { left: 50%; right: auto; translate: -50% 0; }
+  dialog > #toasts { bottom: 84px; } /* clear of the buttons in the dialog's footer */
+
+  /* Chats and the call list: the businesses on the left, one of them on the right. */
+  :root { --s-call: #be185d; }
+  @media (prefers-color-scheme: dark) { :root { --s-call: #f472b6; } }
+  dialog.modal.chat { width: min(1180px, calc(100% - 32px)); height: calc(100% - 48px); }
+  dialog.chat > #toasts { bottom: auto; top: 76px; left: auto; right: 20px; translate: none; } /* clear of the reply box and the call buttons */
+  .ch-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); flex: 1 1 auto; min-height: 0; }
+  .ch-list { border-right: 1px solid var(--line); overflow: auto; background: var(--surface-2); }
+  .ch-item { display: grid; gap: 3px; width: 100%; text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .ch-item:hover { background: var(--surface-3); }
+  .ch-item[aria-current=true] { background: var(--brand-soft); box-shadow: inset 3px 0 0 var(--brand); }
+  .ch-item .t { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; }
+  .ch-item .t span { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--text-3); white-space: nowrap; }
+  .ch-item .s { font-size: 13px; color: var(--text-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ch-item .s.sub { font-size: 12px; color: var(--text-3); }
+  .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); flex: none; }
+  .ch-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .ch-head { padding: 14px 20px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+  .ch-head h3 { font-size: 16px; font-weight: 600; }
+  .ch-thread { flex: 1 1 auto; overflow: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; background: var(--bg); }
+  .bubble { max-width: 80%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.5; border: 1px solid var(--line); background: var(--surface); }
+  .bubble.out { align-self: flex-end; background: var(--brand-soft); border-color: transparent; border-bottom-right-radius: 4px; }
+  .bubble.in { align-self: flex-start; border-bottom-left-radius: 4px; }
+  .bubble .meta { display: block; font-size: 11px; color: var(--text-3); margin-bottom: 4px; white-space: normal; }
+  .bubble details { margin-top: 6px; font-size: 12px; color: var(--text-3); }
+  .ch-note { align-self: center; font-size: 12px; color: var(--text-2); background: var(--surface-3); padding: 5px 12px; border-radius: 999px; max-width: 90%; text-align: center; }
+  .ch-compose { border-top: 1px solid var(--line); padding: 12px 20px; display: grid; gap: 8px; background: var(--surface); }
+  .ch-compose textarea { min-height: 84px; resize: vertical; }
+  .ch-empty { margin: auto; color: var(--text-3); text-align: center; padding: 40px 24px; max-width: 420px; }
+  .script { white-space: pre-wrap; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+  .call-btn { font-size: 18px; height: 44px; padding: 0 18px; }
+  .count-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--brand); color: var(--surface); font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; }
+  /* The two sections of the app, and the Phone calls page. */
+  .tabs { display: flex; gap: 2px; margin-left: 16px; align-self: stretch; }
+  .tabs a { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-size: 13px; font-weight: 500; color: var(--text-2); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs a:hover { color: var(--text); }
+  .tabs a[aria-current=page] { color: var(--text); border-bottom-color: var(--brand); }
+  main > .calls-grid { flex: 1 1 380px; min-height: 380px; overflow: hidden; }
+  .aicall { display: flex; gap: 16px; align-items: center; padding: 12px 16px; }
+  .aicall p { font-size: 13px; margin-top: 4px; max-width: 900px; }
+  .aicall .btn { margin-left: auto; flex: none; }
+  .head > div:first-child { flex: 1 1 320px; min-width: 0; } /* the sentence wraps before the buttons drop to a row of their own */
+  .head-actions { flex: none; }
+  #practice .ch-thread { min-height: 320px; }
+  /* Messages: one place on a page (top centre, over the empty middle of the top bar), so they never sit on the buttons
+     you are about to press; inside a dialog, above its footer. */
+  #toasts { top: 8px; bottom: auto; left: auto; right: 320px; translate: none; } /* the empty stretch of the top bar, between the tabs and the status */
+  @media (max-width: 1250px) { #toasts { top: auto; bottom: 16px; left: 50%; right: auto; translate: -50% 0; } }
+  dialog > #toasts { top: auto; bottom: 84px; left: 50%; right: auto; translate: -50% 0; }
+  a.btn:hover { text-decoration: none; }
+  .ch-item:focus-visible { outline-offset: -2px; }
+  .ch-note { border-radius: 12px; }
+  .bubble.out { border-color: color-mix(in srgb, var(--brand) 28%, transparent); }
+  .topbar { flex-wrap: wrap; height: auto; min-height: 56px; row-gap: 0; }
+  .ch-item .due { color: var(--s-call); font-weight: 600; }
+  .asks { display: grid; gap: 6px; font-size: 13px; margin-top: 8px; }
+  .asks b { font-weight: 600; }
+  .hint { font-size: 12px; color: var(--text-3); }
+  #practice .ch-compose { grid-template-columns: 1fr auto; align-items: center; }
+  #practice .ch-compose .row { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--text-3); }
+  #practice select { font-size: 12px; padding: 4px 8px; width: auto; }
+  #practice .pr-facts { padding: 8px 20px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
+  #practice .pr-facts summary { cursor: pointer; font-weight: 600; }
+  #practice .pr-facts ul { margin: 6px 0 2px; padding-left: 18px; display: grid; gap: 3px; }
+  #practice .pr-tune { grid-column: 1 / -1; font-size: 12px; color: var(--text-2); }
+  #practice .pr-tune summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+  #practice .pr-tune .grid2 { margin-top: 8px; gap: 10px 16px; }
+  #practice .pr-tune input[type=range] { width: 100%; accent-color: var(--brand); }
+  #prTalk[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .vo-row { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .vo-row b { min-width: 90px; }
+  .vo-row .muted { margin-right: auto; }
+  .vo-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .vo-two { grid-template-columns: 1fr; } }
+
+  @media (max-width: 900px) { .ch-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .ch-list { max-height: 180px; border-right: 0; border-bottom: 1px solid var(--line); } }
+
+  @media (max-width: 900px) { .rv-grid { grid-template-columns: 1fr; } .rv-side { border-right: 0; border-bottom: 1px solid var(--line); } .grid2 { grid-template-columns: 1fr; } .grid2 .wide { grid-column: auto; } .tiles { grid-template-columns: repeat(2, 1fr); } main, .topbar { padding-left: 16px; padding-right: 16px; } .wordmark span { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="mark" aria-hidden="true">B</div>
+  <div class="wordmark">Lead Engine<span>Bint and Associates</span></div>
+  <nav class="tabs" aria-label="Sections"><a href="/" data-page="leads">Email outreach</a><a href="/calls" data-page="calls">Phone calls <span class="count-badge" id="callBadge" aria-label="businesses to call" hidden></span></a><a href="/chats" data-page="chats">Chats <span class="count-badge" id="chatBadge" aria-label="unread replies" hidden></span></a></nav>
+  <div class="grow"></div>
+  <span id="pill" class="pill" role="status" aria-live="polite">Ready</span>
+  <button class="btn ghost sm" id="openResults" data-icon="chart">Results</button>
+  <button class="btn ghost sm" id="openSettings" data-icon="gear">Settings</button>
+</header>
+<main id="leadsPage">
+  <section class="head">
+    <div><h1>Today</h1><p id="today" aria-live="polite">Loading…</p></div>
+    <div class="head-actions"><button class="btn" id="saveSession" data-icon="download" title="Saves everything on the page as a spreadsheet, then clears the page. Nothing is deleted.">Save session</button><button class="btn" id="clearPage" title="Clears the page without a spreadsheet. Nothing is deleted.">Clear page</button><button class="btn" id="openFind" data-icon="plus">Find businesses</button><button class="btn primary" id="next" hidden></button></div>
+  </section>
+  <div id="setup"></div>
+  <section class="panel progress" id="progress" hidden aria-live="polite">
+    <div class="progress-head"><b id="pgTitle"></b><span class="muted num" id="pgCount"></span><button class="btn sm danger" id="stop">Stop</button><button class="btn sm ghost" id="pgClose" hidden>Dismiss</button></div>
+    <div class="bar" id="pgBar"><span></span></div>
+    <p id="pgNote"></p>
+    <button class="btn primary sm" id="pgGuess" hidden style="margin:0 0 10px;justify-self:start;width:max-content">Use the most likely address for each</button>
+    <details><summary class="disc">Show the technical log</summary><pre class="log" id="log"></pre></details>
+  </section>
+  <nav class="stages" id="stages" aria-label="Leads by stage"></nav>
+  <section class="panel leads">
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3.5 3.5" stroke-linecap="round"/></svg>
+        <input type="search" id="q" placeholder="Search business, town or email" aria-label="Search leads">
+      </div>
+      <select id="typeFilter" aria-label="Type of business"><option value="">All types</option></select>
+      <span id="parked" class="parked"></span>
+      <span id="filterChip"></span>
+      <span class="count num" id="count"></span>
+      <button class="btn sm" id="export" data-icon="download" title="Save the businesses shown below as a spreadsheet file">Export</button>
+      <details class="menu" id="more">
+        <summary class="btn sm" data-icon="dots">More</summary>
+        <div class="items">
+          <button data-more="sessions">Saved sessions and look-up<small>Check whether you have seen or emailed a business before, download a session's sheet, or put a session back on the page.</small></button>
+          <button data-more="inbox">Check inbox for replies<small>Reads your mailbox and records replies, bounces and unsubscribes. Changes nothing in it.</small></button>
+          <button data-more="recheckEmails">Look again for email addresses<small>Checks the Facebook page of each business with no email address. Any that turn out to have one move from Phone calls (or Skipped) to this page, ready for an email to be written. Businesses you have already called stay on Phone calls.</small></button>
+          <button data-more="recheckSkipped">Recheck skipped websites<small>Looks again at sites skipped earlier as having nothing worth an email.</small></button>
+          <button data-more="reaudit">Recheck all websites<small>Runs the website check again on every business not yet emailed. Written emails are rewritten and need review again.</small></button>
+        </div>
+      </details>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <colgroup><col class="c-biz"><col class="c-stage"><col><col class="c-contact"><col class="c-fit"><col class="c-google"></colgroup>
+        <thead><tr>
+          <th data-sort="business"><button>Business</button></th>
+          <th data-sort="stage"><button>Stage</button></th>
+          <th><span>Website finding</span></th>
+          <th><span>Contact</span></th>
+          <th data-sort="fit"><button title="How good a prospect this is, 0 to 100: a named contact, a confirmed address on their own domain, an established independent business and a real finding score higher">Fit</button></th>
+          <th data-sort="google"><button>Google</button></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+</main>
+<main id="callsPage" hidden>
+  <section class="head">
+    <div><h1>Phone calls</h1><p id="clToday" aria-live="polite"></p></div>
+    <div class="head-actions"><button class="btn" data-voices title="Pick the voice and first name the AI caller uses, or add your own voice.">Caller voice</button><button class="btn" id="clPictures" title="Draws a picture of what a website could look like for each business on the list that has none. A couple of seconds each.">Make sample pictures</button><button class="btn" id="clSave" data-icon="download" title="Saves the call list as a spreadsheet, then clears this page. Nothing is deleted, and the Email outreach page is not touched.">Save session</button><button class="btn" id="clClear" title="Clears this page without a spreadsheet. Nothing is deleted.">Clear page</button><button class="btn" id="clFind" data-icon="plus">Find businesses to call</button></div>
+  </section>
+  <section class="panel ch-grid calls-grid"><div class="ch-list" id="clList"></div><div class="ch-main" id="clMain"></div></section>
+</main>
+<main id="chatsPage" hidden>
+  <section class="head">
+    <div><h1>Chats</h1><p>One conversation per business: what you sent, what they wrote back, your answers and your call notes.</p></div>
+    <div class="head-actions"><button class="btn" id="chCheck">Check inbox now</button></div>
+  </section>
+  <section class="panel ch-grid calls-grid"><div class="ch-list" id="chList"></div><div class="ch-main" id="chMain"></div></section>
+</main>
+
+<dialog id="practice" class="modal wide" aria-labelledby="prTitle">
+  <div class="d-head"><div><h2 id="prTitle">Practice call</h2><div class="muted">You play the owner: press Talk and answer out loud (headphones work best), or type what they would say. Nothing is dialed or saved. The AI caller cannot place real calls yet; that needs a phone line, and it will only ever dial business landlines.</div></div>
+    <button class="btn sm icon x" data-close data-icon="close" aria-label="Close"></button></div>
+  <details class="pr-facts" id="prFacts"><summary>What the caller knows about this business</summary><ul id="prFactList"></ul></details>
+  <div class="ch-thread" id="prThread" aria-live="polite"></div>
+  <form class="ch-compose" id="prForm">
+    <input type="text" id="prHeard" maxlength="600" autocomplete="off" aria-label="What the owner says" placeholder="What the owner says, for example: yes, speaking">
+    <button class="btn primary" id="prSend">Say it</button>
+    <div class="row"><button type="button" class="btn sm" id="prTalk" aria-pressed="false" title="Turns the microphone on: answer out loud and the AI replies when you stop talking. Talk over it and it stops to listen.">Talk</button>
+      <label class="check"><input type="checkbox" id="prAloud" checked> Speak the AI's lines</label>
+      <select id="prVoice" aria-label="Voice for this practice call"></select>
+      <button type="button" class="btn sm" data-voices>Voices</button><button type="button" class="btn sm" id="prAgain">Start over</button><span id="prWho"></span></div>
+    <div class="row"><span>Try: "who is this?", "how much?", "is this a robot?", "not interested", "take me off your list"</span></div>
+    <details class="pr-tune"><summary>Voice settings</summary>
+      <p class="hint">Changes apply at once, mid-call, and are saved for every call. <button type="button" class="btn sm" id="prDefaults">Back to the defaults</button></p>
+      <div class="grid2" id="prSliders"></div></details>
+  </form>
+</dialog>
+<dialog id="voices" class="modal" aria-labelledby="voTitle">
+  <div class="d-head"><div><h2 id="voTitle">The AI caller's voice</h2><div class="muted">Whichever voice and first name it uses, the AI says it is an AI assistant calling for you at the start of every call. The voices stay on this computer.</div></div>
+    <button class="btn sm icon x" data-close data-icon="close" aria-label="Close"></button></div>
+  <div class="d-body">
+    <div id="voSetup"></div>
+    <div class="vo-two">
+      <label class="field">Voice on calls<select id="voVoice"></select></label>
+      <label class="field">First name it gives<input type="text" id="voName" maxlength="30" autocomplete="off" placeholder="A different one each call"></label>
+    </div>
+    <div id="voList"></div>
+    <div style="display:grid;gap:10px;margin-top:6px">
+      <b style="font-size:14px">Add a voice</b>
+      <div class="hint">The AI copies the speaker from about ten seconds of talking. Record 20 seconds in a quiet room, in your normal phone voice, or choose a recording of one person talking (10 to 60 seconds).</div>
+      <label class="field">Name for this voice<input type="text" id="voNew" maxlength="30" autocomplete="off" placeholder="For example: Davis"></label>
+      <label class="check"><input type="checkbox" id="voConsent"> This is my own voice, or I have the speaker's written permission to use it.</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn" id="voRecord">Record 20 seconds</button><button type="button" class="btn" id="voPick">Choose a recording</button><input type="file" id="voFile" accept="audio/*" hidden></div>
+      <div class="hint" id="voRead" hidden>Read this aloud until the button says it is done: "Hi, thanks for picking up. I build websites for local businesses, and I took a look at how yours comes up on a phone. I had a couple of ideas I wanted to share with you. It is free to look, and there is no obligation. If now is a bad time, I am happy to try you later in the week. What would be the best email to send it to? Thank you for your time, and have a great day."</div>
+    </div>
+  </div>
+</dialog>
+<dialog id="lead" class="sheet" aria-labelledby="ldName"><div id="leadBody" style="display:contents"></div></dialog>
+
+<dialog id="review" class="modal wide" aria-labelledby="rvName">
+  <div class="rv-bar"><span id="rvBar"></span></div>
+  <div class="d-head">
+    <div><h2 id="rvName"></h2><div class="muted" id="rvMeta"></div></div>
+    <span class="muted num x" id="rvPos"></span>
+    <button class="btn sm icon" id="rvClose" data-icon="close" aria-label="Close"></button>
+  </div>
+  <div class="rv-grid" id="rvEditor">
+    <div class="rv-side" id="rvSide"></div>
+    <div class="rv-main">
+      <div class="rv-to" id="rvTo"></div>
+      <label class="field">Subject<input type="text" id="rvSubject" maxlength="200"></label>
+      <label class="field"><span>Email <span class="muted" id="rvWords"></span></span><textarea id="rvBody" maxlength="5000"></textarea></label>
+      <details class="rv-sig"><summary class="disc">Your signature and the unsubscribe footer are added automatically. Show them.</summary><pre id="rvSig"></pre></details>
+      <div>
+        <label class="field" for="rvNote">Ask the AI to rewrite it (optional)</label>
+        <div class="rv-row" style="margin-top:6px"><input type="text" id="rvNote" maxlength="500" placeholder="For example: shorter, or mention their catering"><button class="btn" id="rvRewrite">Rewrite</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="d-foot" id="rvFoot">
+    <button class="btn danger left" id="rvSkip">Don't email them</button>
+    <button class="btn" id="rvBack" title="Alt+Left">Back</button>
+    <button class="btn" id="rvNext" title="Alt+Right">Later</button>
+    <button class="btn primary" id="rvApprove">Approve and queue <span class="kbd">Ctrl ↵</span></button>
+  </div>
+  <div class="rv-done" id="rvDone" hidden>
+    <h2>All caught up</h2>
+    <p class="muted" id="rvDoneText"></p>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="rvDoneClose">Close</button><button class="btn primary" id="rvAgain" hidden>Review them now</button><button class="btn primary" id="rvSendNow">Send the queue</button></div>
+  </div>
+</dialog>
+
+<dialog id="find" class="modal" aria-labelledby="findTitle">
+  <form id="findForm" method="dialog" style="display:contents">
+    <div class="d-head"><div><h2 id="findTitle">Find businesses</h2><div class="muted">Searches Google Maps for every type you tick in every town you list.</div></div><button type="button" class="btn sm icon x" data-close data-icon="close" aria-label="Close"></button></div>
+    <div class="d-body">
+      <fieldset><legend class="overline" style="font-size:11px">Types of business</legend><div id="types"></div>
+        <input type="text" name="extra" placeholder="Other types, comma-separated (optional)" aria-label="Other types"></fieldset>
+      <div class="grid2">
+        <label class="field wide">Towns or a county<input type="text" name="location" required placeholder="For example: Wichita, Derby, or Sedgwick County"></label>
+        <label class="field">State<input type="text" name="state" required maxlength="2" placeholder="KS"></label>
+        <label class="field">Businesses per search<input type="number" name="limit" min="1" max="500" value="20"></label>
+        <label class="field">At least this many Google reviews<input type="number" name="minReviews" min="0" value="0"></label>
+        <label class="field">Rated at least<input type="number" name="minRating" min="0" max="5" step="0.1" value="0"></label>
+        <label class="check wide"><input type="checkbox" name="storefront"> Only businesses with a street address (skips home-based and service-area businesses)</label>
+      </div>
+      <p class="muted" id="plan" style="font-size:13px"></p>
+      <label class="check wide" id="findCallsOpt" hidden><input type="checkbox" name="noSiteOnly" checked> Only businesses with no website of their own (the easiest ones to help). Untick to put every business with a phone number on the call list.</label>
+      <p class="muted" id="findEmailNote" style="font-size:13px"><b>Find and prepare emails</b> also checks each website, finds an address and writes a draft for you to review. Nothing is sent.</p>
+      <p class="muted" id="findCallsNote" style="font-size:13px" hidden>Phone numbers come from each business's Google listing. Nobody is called: they go on your call list.</p>
+    </div>
+    <div class="d-foot"><button type="submit" class="btn primary" data-cmd="calls" hidden>Find and add to the call list</button><button type="submit" class="btn" data-cmd="discover">Find only</button><button type="submit" class="btn primary" data-cmd="pipeline" title="Also checks their websites, finds emails and writes the emails. Nothing is sent.">Find and prepare emails</button></div>
+  </form>
+</dialog>
+
+<dialog id="settings" class="modal settings" aria-labelledby="setTitle">
+  <form id="setForm" method="dialog" style="display:contents">
+    <div class="d-head"><div><h2 id="setTitle">Settings</h2><div class="muted">Saved on this computer and shared with your other devices.</div></div><button type="button" class="btn sm icon x" data-close data-icon="close" aria-label="Close"></button></div>
+    <div class="d-body" id="setBody"></div>
+    <div class="d-foot"><button type="button" class="btn left" id="testEmail">Send a test email to myself</button><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="results" class="modal wide" aria-labelledby="resTitle">
+  <div class="d-head"><div><h2 id="resTitle">Results</h2><div class="muted">What sent emails led to. A reply counts when it is recorded as replied, meeting booked or won.</div></div><button class="btn sm icon x" data-close data-icon="close" aria-label="Close"></button></div>
+  <div class="d-body" id="resBody"></div>
+</dialog>
+
+<dialog id="sessions" class="modal wide" aria-labelledby="ssTitle">
+  <div class="d-head"><div><h2 id="ssTitle">Saved sessions</h2><div class="muted">Everything you have filed away stays on file, so a later search never finds or emails the same business again.</div></div><button class="btn sm icon x" data-close data-icon="close" aria-label="Close"></button></div>
+  <div class="d-body">
+    <label class="field">Have I seen this business before?<input type="search" id="ssQ" placeholder="Type a name, phone number, email or web address"></label>
+    <div id="ssFound"></div>
+    <div id="ssList"></div>
+  </div>
+</dialog>
+<dialog id="confirm" class="modal small" aria-labelledby="cfTitle">
+  <form method="dialog" style="display:contents">
+    <div class="d-head"><h2 id="cfTitle"></h2></div>
+    <div class="d-body"><p id="cfText" style="font-size:14px;color:var(--text-2)"></p><div id="cfChecks" style="display:grid;gap:8px"></div></div>
+    <div class="d-foot"><button class="btn" value="no" id="cfNo">Cancel</button><button class="btn primary" value="yes" id="cfYes"></button></div>
+  </form>
+</dialog>
+
+<div id="toasts" role="region" aria-live="polite" aria-label="Messages"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const when = (s) => (s ? new Date(s.includes('T') ? s : s.replace(' ', 'T') + 'Z').toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '');
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+const POSITIVE = ['replied', 'meeting', 'won'];
+const svg = (d) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  close: svg('<path d="M5 5l10 10M15 5L5 15"/>'),
+  chart: svg('<path d="M4 16V9M10 16V4M16 16v-5"/>'),
+  gear: svg('<circle cx="10" cy="10" r="2.6"/><path d="M10 2.8v2M10 15.2v2M2.8 10h2M15.2 10h2M4.9 4.9l1.4 1.4M13.7 13.7l1.4 1.4M4.9 15.1l1.4-1.4M13.7 6.3l1.4-1.4"/>'),
+  plus: svg('<path d="M10 4v12M4 10h12"/>'),
+  download: svg('<path d="M10 3v10M6 9.5l4 4 4-4M4 16.5h12"/>'),
+  chat: svg('<path d="M4 4.5h12v8.5H9.5L6 16v-3H4z"/>'),
+  phone: svg('<path d="M6.5 3h2.5l1.2 3.6-1.7 1.1a9 9 0 0 0 3.8 3.8l1.1-1.7 3.6 1.2V13.5a1.5 1.5 0 0 1-1.6 1.5A12.5 12.5 0 0 1 5 4.6 1.5 1.5 0 0 1 6.5 3z"/>'),
+  dots: svg('<circle cx="4.5" cy="10" r=".9" fill="currentColor"/><circle cx="10" cy="10" r=".9" fill="currentColor"/><circle cx="15.5" cy="10" r=".9" fill="currentColor"/>'),
+};
+document.querySelectorAll('[data-icon]').forEach((el) => el.insertAdjacentHTML('afterbegin', ICON[el.dataset.icon]));
+const OUTCOMES = { replied: 'Replied', meeting: 'Meeting booked', won: 'Won', not_interested: 'Not interested', bounced: 'Bounced', opted_out: 'Opted out' };
+
+// The flow, left to right. Each stage knows which leads are in it and the step that moves them on.
+const STAGES = [
+  { key: 'found', label: 'Found', c: '--s-found', help: 'Found on Google Maps. Next: check their website.', match: (l) => l.status === 'DISCOVERED', act: { label: 'Check websites', needs: 'ai', go: () => run({ cmd: 'audit' }) } },
+  { key: 'checked', label: 'Website checked', c: '--s-checked', help: 'Their website has something worth writing about. Next: find who to write to.', match: (l) => l.status === 'AUDITED' || l.status === 'ENRICHED', act: { label: 'Find emails', go: () => run({ cmd: 'contacts', ...prefs() }) } },
+  { key: 'email', label: 'Email found', c: '--s-email', help: 'We have an address. Next: the AI writes the email.', match: (l) => l.status === 'VERIFIED', act: { label: 'Write emails', needs: 'ai', go: () => run({ cmd: 'pitch' }) } },
+  { key: 'call', label: 'Phone calls', c: '--s-call', off: true, help: 'On the Phone calls side: no email to write to, but a phone number.', match: (l) => l.status === 'CALL' },
+  { key: 'review', label: 'Needs your review', c: '--s-review', help: 'The email is written. Nothing is sent until you approve it.', match: (l) => l.status === 'PITCHED' && !l.approved_at, act: { label: 'Review', anytime: true, go: () => openReview() } },
+  { key: 'approved', label: 'Approved', c: '--s-approved', help: 'Approved by you and waiting in the send queue.', match: (l) => l.status === 'PITCHED' && l.approved_at, act: { label: 'Send', go: () => sendQueue() } },
+  { key: 'sent', label: 'Sent', c: '--s-sent', help: 'Emailed, no answer yet. Follow-ups go out after 4 and 9 days.', match: (l) => l.status === 'SENT' && !l.outcome },
+  { key: 'replied', label: 'Replied', c: '--s-replied', help: 'They answered, a meeting is booked, or the work is won.', match: (l) => l.status === 'SENT' && POSITIVE.includes(l.outcome), act: { label: 'Open chats', anytime: true, go: () => openChats() } },
+  { key: 'closed', label: 'Closed', c: '--s-closed', side: true, help: 'Emailed and finished: not interested, bounced or opted out.', match: (l) => l.status === 'SENT' && l.outcome && !POSITIVE.includes(l.outcome) },
+  { key: 'skipped', label: 'Skipped', c: '--s-skip', side: true, help: 'Not contacted: the website is fine, it is a chain, there is no address, or you chose not to.', match: (l) => l.status === 'SKIPPED' },
+  { key: 'problem', label: 'Problem', c: '--s-fail', side: true, help: 'Something went wrong. Open one to see why and try again.', match: (l) => l.status === 'FAILED' },
+];
+const stageOf = (l) => STAGES.find((s) => s.match(l)) ?? STAGES[0];
+const JOBS = {
+  discover: { doing: 'Finding businesses on Google Maps', unit: 'business' },
+  pipeline: { doing: 'Finding businesses and preparing their emails', unit: 'business' },
+  audit: { doing: 'Checking websites', unit: 'website', each: 45 },
+  contacts: { doing: 'Finding owners and email addresses', unit: 'business', each: 30 },
+  pitch: { doing: 'Writing emails', unit: 'email', each: 15 },
+  outreach: { doing: 'Sending emails', unit: 'email', each: 80 },
+  inbox: { doing: 'Checking your inbox for replies', unit: 'message' },
+  mockups: { doing: 'Making sample pictures', unit: 'picture', each: 1 },
+};
+const METHOD = {
+  smtp_rcpt_250: 'Confirmed: their mail server says this mailbox exists',
+  api_millionverifier_ok: 'Confirmed by MillionVerifier',
+  mx_plus_onsite_match: 'Listed on their own website',
+  onsite_published_mx: 'Listed on their own website',
+  facebook_page: 'On their Facebook page, not confirmed (the page may be old)',
+  catch_all_domain: 'Their mail server accepts any address, so this is a best pick and could bounce',
+  best_guess_unverified: 'A guess that could not be checked, so it may bounce',
+};
+const PLAIN_REASONS = [
+  [/port 25 filtered/, 'Waiting: your internet provider blocks direct email checks. Add a MillionVerifier key in Settings, or allow best guesses there, then run "Find emails" again.'],
+  [/mail server not checkable/, 'Waiting: their mail server did not answer. It is tried again on the next run.'],
+  [/stopped mid-send|may have been delivered/, 'Sending was interrupted, so this email may or may not have gone out. Check your Sent folder, then say which it was.'],
+  [/no pitchable website flaw/, 'Their website has nothing worth writing to them about.'],
+  [/forwards to another site/, 'Their web address forwards to another site, so their own site could not be checked. Open the business to see where it leads.'],
+  [/refuses automated checks/, 'Their website blocks automated checks, so nothing can be said about it. Look at it yourself if you want to pursue them.'],
+  [/chain, franchise or dealership/, 'Looks like a chain, franchise or dealership, so a head office runs the website.'],
+  [/no MX records/, 'Their web address cannot receive email, so there is no address to write to.'],
+  [/rejected every candidate/, 'Their mail server turned down every address we tried, so there is no one to write to.'],
+  [/no website domain or on-site email/, 'No website of their own and no email address published, so there is no one to write to.'],
+  [/answered when it was re-checked/, 'Held back: their site was working again when it was re-checked just before sending. Check the finding, then try again.'],
+  [/chose not to email/, 'You chose not to email them.'],
+  [/opted out/, 'They asked not to be emailed.'],
+  [/no valid draft/, 'The AI could not write an acceptable email in four tries. It is tried again on the next "Write emails".'],
+];
+const reason = (r) => {
+  if (!r) return '';
+  const hit = PLAIN_REASONS.find(([re]) => re.test(r));
+  return hit ? hit[1] : r.replace(/^[a-z ]+:\s*/i, '').replace(/^./, (c) => c.toUpperCase());
+};
+
+let leads = []; // the email side
+let callLeads = []; // the call side
+let allLeads = [];
+let loaded = false;
+let setup = { issues: [], values: {}, saved: {}, cap: 25, sentToday: 0, sendWindowOpen: true };
+let job = null;
+let filter = null; // a stage key
+let sort = { key: 'recent', dir: -1 };
+let dismissedJob = null;
+try { dismissedJob = sessionStorage.getItem('dismissedJob'); } catch {} // survives a reload, so a dismissed result does not come back
+const prefs = () => { try { return { bestGuess: localStorage.getItem('bestGuess') === '1', skipRegistry: localStorage.getItem('skipRegistry') === '1' }; } catch { return { bestGuess: false, skipRegistry: false }; } };
+const inStage = (key) => leads.filter(STAGES.find((s) => s.key === key).match);
+const blocked = (what) => setup.issues.find((i) => i.stops === what);
+const followUpsDue = () => leads.filter((l) => l.follow_up_due).length;
+
+// Only touch the DOM when something changed, so polling never steals focus from the control someone is on.
+const lastHtml = new WeakMap();
+function setHtml(el, html) {
+  if (lastHtml.get(el) === html) return;
+  // Whoever is on a control inside this region with the keyboard keeps their place when it is redrawn.
+  const on = document.activeElement;
+  const key = el.contains(on) ? ['data-stage', 'data-act', 'data-id', 'data-sort', 'data-goto', 'data-call', 'data-chat'].map((k) => (on.hasAttribute(k) ? `[${k}="${on.getAttribute(k)}"]` : '')).find(Boolean) : null;
+  el.innerHTML = html;
+  lastHtml.set(el, html);
+  if (key) el.querySelector(`button${key}`)?.focus();
+}
+
+// A modal dialog makes everything outside it unclickable and silent to screen readers, so messages move into whichever
+// dialog is on top (and back to the page when it closes).
+const openDialogs = [];
+const homeToasts = () => (openDialogs.at(-1) ?? document.body).append($('toasts'));
+const nativeShowModal = HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal = function () { nativeShowModal.call(this); openDialogs.push(this); homeToasts(); };
+document.addEventListener('close', (e) => { const i = openDialogs.lastIndexOf(e.target); if (i !== -1) { openDialogs.splice(i, 1); homeToasts(); } }, true);
+
+async function api(path, body) {
+  let res;
+  try {
+    res = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  } catch {
+    throw new Error('Lead Engine is not answering. Check that its black window is still open; if you closed it, start Lead Engine again from the desktop icon.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Something went wrong (${res.status}).`);
+  return data;
+}
+
+function toast(text, { kind = 'ok', action, sticky = kind === 'error' } = {}) {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.innerHTML = `<span>${esc(text)}</span>${action ? `<button>${esc(action.label)}</button>` : ''}<button aria-label="Dismiss">✕</button>`;
+  const [first, last] = [el.querySelector('button'), el.querySelector('button:last-child')];
+  if (action) first.onclick = () => { el.remove(); action.fn(); };
+  last.onclick = () => el.remove();
+  $('toasts').append(el);
+  if (!sticky) setTimeout(() => el.remove(), action ? 9000 : 5000);
+}
+const fail = (e) => toast(e.message, { kind: 'error' });
+
+/** An in-app confirmation. Resolves to null when cancelled, else an object of the ticked options. */
+function ask({ title, text, ok = 'Continue', danger = false, checks = [] }) {
+  $('cfTitle').textContent = title;
+  $('cfText').textContent = text;
+  $('cfYes').textContent = ok;
+  $('cfYes').className = `btn ${danger ? 'danger' : 'primary'}`;
+  $('cfChecks').innerHTML = checks.map((c) => `<label class="check"><input type="checkbox" data-key="${c.key}" ${c.required ? 'data-required' : ''}> ${esc(c.label)}</label>`).join('');
+  const boxes = [...$('cfChecks').querySelectorAll('input')];
+  const sync = () => ($('cfYes').disabled = boxes.some((b) => b.hasAttribute('data-required') && !b.checked));
+  boxes.forEach((b) => (b.onchange = sync));
+  sync();
+  const d = $('confirm');
+  d.returnValue = 'no';
+  d.showModal();
+  $('cfNo').focus();
+  return new Promise((resolve) => (d.onclose = () => resolve(d.returnValue === 'yes' ? Object.fromEntries(boxes.map((b) => [b.dataset.key, b.checked])) : null)));
+}
+
+// ---- Rendering -------------------------------------------------------------------------------------------------
+
+function nextStep() {
+  const n = (k) => inStage(k).length;
+  const due = followUpsDue();
+  if (n('review')) return { label: `Review ${plural(n('review'), 'email')}`, go: () => openReview() };
+  if (n('approved') || due) return { label: `Send ${plural(n('approved') + due, 'email')}`, go: () => sendQueue() };
+  if (n('email')) return { label: `Write ${plural(n('email'), 'email')}`, go: STAGES[2].act.go, needs: 'ai' };
+  if (n('checked')) return { label: `Find emails for ${plural(n('checked'), 'business', 'businesses')}`, go: STAGES[1].act.go };
+  if (n('found')) return { label: `Check ${plural(n('found'), 'website')}`, go: STAGES[0].act.go, needs: 'ai' };
+  return null;
+}
+
+function renderToday() {
+  const n = (k) => inStage(k).length;
+  const unread = unreadTotal();
+  const go = (stage, html) => `<button class="link" data-goto="${stage}">${html}</button>`;
+  const parts = [];
+  if (n('review')) parts.push(go('review', `<b>${plural(n('review'), 'email')}</b> to review`));
+  if (n('approved')) parts.push(go('approved', `<b>${n('approved')}</b> approved and waiting to send`));
+  if (followUpsDue()) parts.push(go('sent', `<b>${plural(followUpsDue(), 'follow-up')}</b> due`));
+  if (unread) parts.push(`<button class="link" data-chats><b>${plural(unread, 'new reply', 'new replies')}</b> in Chats</button>`);
+  if (n('review') + n('approved') + followUpsDue() > 0 && setup.cap != null) parts.push(`room for <b>${Math.max(0, setup.cap - setup.sentToday)}</b> more ${setup.cap - setup.sentToday === 1 ? 'send' : 'sends'} today`);
+  // When it is on but waiting for reply detection, the setup row says so; here only what will actually happen.
+  if (setup.values?.AUTO_SEND && setup.values.AUTO_SEND === setup.device && setup.values.IMAP_HOST) parts.push('sends on its own on weekday mornings');
+  if (!parts.length) parts.push(!loaded ? 'Loading…' : leads.length ? 'Nothing is waiting on you. Find more businesses, or move the next stage along.' : 'No businesses yet. Start by finding some.');
+  setHtml($('today'), parts.join(' · '));
+  const step = job?.running ? null : nextStep();
+  const b = $('next');
+  b.hidden = !step;
+  $('openFind').className = step || job?.running ? 'btn' : 'btn primary';
+  if (step) { b.textContent = step.label; b.onclick = () => guarded(step); }
+}
+
+/** Runs a step unless setup blocks it, in which case it says why and where to fix it. */
+function guarded(step) {
+  const b = step.needs && blocked(step.needs);
+  if (b) return toast(b.text, { kind: 'error', action: b.fix ? { label: 'Open Settings', fn: openSettings } : undefined });
+  step.go();
+}
+
+function renderStages() {
+  const busy = Boolean(job?.running);
+  // The strip is the pipeline. The three places a business can be parked are quiet filters beside the search box.
+  setHtml($('parked'), STAGES.filter((s) => s.side).map((s) => `<button class="chip" data-stage="${s.key}" style="--c:var(${s.c})" title="${esc(s.help)}" aria-pressed="${filter === s.key}">${s.label}<b class="num">${inStage(s.key).length}</b></button>`).join(''));
+  setHtml($('stages'), STAGES.filter((s) => !s.side && !s.off).map((s) => {
+    const n = inStage(s.key).length;
+    const due = s.key === 'approved' ? followUpsDue() : 0;
+    const show = s.act && (n > 0 || due > 0); // an action with nothing to act on is just noise
+    const wait = busy && !s.act?.anytime;
+    return `<div class="stage ${filter === s.key ? 'active' : ''}" style="--c:var(${s.c})">
+      <button class="pick" data-stage="${s.key}" title="${esc(s.help)}" aria-pressed="${filter === s.key}"><span class="n num">${n}</span><span class="l"><span>${s.label}${due ? `<small>+ ${plural(due, 'follow-up')} due</small>` : ''}</span></span></button>
+      ${show ? `<button class="btn sm" data-act="${s.key}" ${wait ? 'disabled title="Wait for the current step to finish"' : s.key === 'approved' && blocked('send') ? `disabled title="${esc(blocked('send').text)}"` : ''}>${s.act.label}</button>` : ''}
+    </div>`;
+  }).join(''));
+}
+
+function shown() {
+  const q = $('q').value.trim().toLowerCase();
+  const type = $('typeFilter').value;
+  const list = leads.filter((l) => (!filter || stageOf(l).key === filter) && (!type || l.niche === type) &&
+    (!q || [l.business_name, l.city, l.contact_name, l.verified_email].some((v) => (v || '').toLowerCase().includes(q))));
+  const by = { business: (l) => l.business_name.toLowerCase(), stage: (l) => STAGES.indexOf(stageOf(l)), fit: (l) => l.score, google: (l) => l.google_rating ?? -1 }[sort.key];
+  if (by) list.sort((a, b) => (by(a) < by(b) ? -1 : by(a) > by(b) ? 1 : 0) * sort.dir);
+  else if (!filter) { const parked = (l) => ['closed', 'skipped'].includes(stageOf(l).key); list.sort((a, b) => parked(a) - parked(b)); } // newest first, but finished and skipped businesses sink below live ones
+  return list;
+}
+
+const SKELETON = Array.from({ length: 7 }, (_, i) => `<tr><td><div class="skel" style="width:${70 - i * 4}%"></div></td><td><div class="skel" style="width:80%"></div></td><td><div class="skel" style="width:${90 - i * 6}%"></div></td><td><div class="skel" style="width:75%"></div></td><td><div class="skel"></div></td><td><div class="skel"></div></td></tr>`).join('');
+const retryable = () => inStage('problem').filter((l) => !/stopped mid-send|may have been delivered/.test(l.failure_reason || ''));
+
+function renderTable() {
+  if (!loaded) { setHtml($('rows'), SKELETON); $('empty').hidden = true; return; }
+  const types = [...new Set(leads.map((l) => l.niche))].sort();
+  setHtml($('typeFilter'), `<option value="">All types</option>${types.map((t) => `<option ${t === $('typeFilter').value ? 'selected' : ''}>${esc(t)}</option>`).join('')}`);
+  setHtml($('filterChip'), filter ? `${STAGES.find((s) => s.key === filter).side ? '' : `<span class="chipx">${STAGES.find((s) => s.key === filter).label}<button aria-label="Show all stages" data-clear>${ICON.close}</button></span>`}${filter === 'problem' && retryable().length > 1 ? ` <button class="btn sm" data-retry-all>Try all ${retryable().length} again</button>` : ''}` : '');
+  const list = shown();
+  $('count').textContent = list.length === leads.length ? plural(leads.length, 'business', 'businesses') : `${list.length} of ${leads.length}`;
+  document.querySelectorAll('th[data-sort]').forEach((th) => th.setAttribute('aria-sort', sort.key === th.dataset.sort ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'));
+  setHtml($('rows'), list.map((l) => {
+    const s = stageOf(l);
+    const bad = l.status === 'FAILED';
+    const note = l.outcome ? OUTCOMES[l.outcome] : l.failure_reason ? reason(l.failure_reason) : l.status === 'SENT' && l.followups_sent ? `${plural(l.followups_sent, 'follow-up')} sent` : '';
+    return `<tr data-id="${l.id}">
+      <td><button class="rowlink" data-id="${l.id}">${esc(l.business_name)}</button><div class="sub1">${esc(l.niche)} · ${esc(l.city)}, ${esc(l.state)}</div></td>
+      <td><span class="badge ${s.key === 'replied' ? 'solid' : ''}" style="--c:var(${s.c})">${s.label}</span>${note ? `<div class="note ${bad ? 'bad' : ''}" title="${esc(note)}">${esc(note)}</div>` : ''}</td>
+      <td><div class="flaw" title="${esc(l.audit_primary_flaw)}">${esc(l.audit_primary_flaw) || `<span class="muted">${l.status === 'DISCOVERED' ? 'Not checked yet' : 'Nothing worth an email'}</span>`}</div></td>
+      <td>${l.verified_email ? `<div class="ellip" title="${esc(l.verified_email)}">${l.contact_name ? `<b>${esc(l.contact_name)}</b> · ` : ''}${esc(l.verified_email)}</div>${l.warnings.length ? `<div class="flag" title="${esc(l.warnings.join(' '))}">${plural(l.warnings.length, 'warning')}</div>` : ''}` : '<span class="muted">No address yet</span>'}</td>
+      <td><span class="fit num ${l.status === 'DISCOVERED' ? 'todo' : l.score >= 70 ? 'hi' : l.score < 45 ? 'lo' : ''}" title="${l.status === 'DISCOVERED' ? 'Not judged until their website is checked' : 'How good a prospect, 0 to 100: a named contact, a confirmed address on their own domain and an established independent business score higher'}">${l.score}</span></td>
+      <td class="num">${l.google_rating != null ? `<span class="star">★</span>${l.google_rating} <span class="muted">(${l.google_review_count ?? 0})</span>` : '<span class="muted">n/a</span>'}</td>
+    </tr>`;
+  }).join(''));
+  $('empty').hidden = list.length > 0;
+  setHtml($('empty'), !loaded ? '<span>Loading your businesses…</span>' : leads.length ? '<b>Nothing matches</b><span>Clear the search or the stage filter to see everything.</span>'
+    : '<b>No businesses yet</b><span>Lead Engine finds local businesses on Google Maps, checks their websites and drafts an email for each. You approve every email before it is sent.</span><button class="btn primary" onclick="openFind()">Find businesses</button>');
+}
+
+function renderSetup() {
+  const blocks = setup.issues.filter((i) => i.level === 'block');
+  const warns = setup.issues.filter((i) => i.level === 'warn');
+  // What there is to fix shows as a count on the Settings button (top right), listed under Checklist inside.
+  if (setup.issues.length) $('openSettings').dataset.n = setup.issues.length; else delete $('openSettings').dataset.n;
+  if (!blocks.length) return setHtml($('setup'), '');
+  const stops = [blocks.some((i) => i.stops === 'update') ? 'Lead Engine needs a restart' : '', blocks.some((i) => i.stops === 'send') ? 'sending is blocked' : '', blocks.some((i) => i.stops === 'ai') ? 'the AI is not available' : ''].filter(Boolean).join(' and ');
+  const headline = `<b>Setup is not finished:</b> ${stops}.`;
+  const more = ' See the checklist in Settings, top right.';
+  const open = $('setup').querySelector('details')?.open ? 'open' : '';
+  setHtml($('setup'), `<details class="setupbar" data-level="${blocks.length ? 'block' : 'warn'}" ${open} ${blocks.length ? 'role="alert"' : ''}>
+    <summary class="disc"><span class="dot"></span><span class="what">${headline}${more}</span>
+      ${blocks.some((i) => i.stops === 'update') ? '<button class="btn sm primary" data-restart>Restart now</button>' : ''}${blocks.some((i) => i.stops === 'ai') ? '<button class="btn sm" data-recheck>Check again</button>' : ''}</summary>
+    <ul>${blocks.map((i) => `<li class="block">${esc(i.text)}</li>`).join('')}${warns.map((i) => `<li>${esc(i.text)}</li>`).join('')}</ul></details>`);
+}
+
+function minutes(sec) { return sec < 90 ? 'about a minute' : `about ${Math.round(sec / 60)} minutes`; }
+
+function renderProgress() {
+  const j = job;
+  const pill = $('pill');
+  const box = $('progress');
+  if (!j || (!j.running && dismissedJob === j.startedAt)) { box.hidden = true; pill.className = 'pill'; pill.textContent = 'Ready'; return; }
+  const info = JOBS[j.cmd] ?? { doing: j.cmd, unit: 'item' };
+  const doing = j.phase ?? info.doing; // the one-click job says which of its four steps it is on
+  box.hidden = false;
+  const failed = !j.running && j.exitCode !== 0;
+  box.className = `panel progress ${j.running || j.stopped ? '' : failed ? 'failed' : 'done'}`; // a stop you asked for is neither green nor red
+  const known = j.total != null && j.total > 0;
+  const pct = known ? Math.min(100, Math.round((j.done / j.total) * 100)) : 0;
+  $('pgBar').className = `bar ${j.running && !known ? 'unknown' : ''}`;
+  $('pgBar').firstElementChild.style.width = j.running || (j.stopped && known) ? (known ? `${Math.max(pct, 2)}%` : '') : '100%'; // a stopped step keeps the bar where it got to
+  $('pgCount').textContent = known ? `${Math.min(j.done, j.total)} of ${j.total}` : j.done ? plural(j.done, info.unit) : '';
+  $('stop').hidden = !j.running;
+  $('pgClose').hidden = j.running;
+  pill.className = `pill ${j.running ? 'running' : failed ? 'err' : ''}`;
+  if (j.running) {
+    $('pgTitle').textContent = doing;
+    pill.textContent = `${info.doing}…`;
+    const elapsed = (Date.now() - new Date(j.startedAt)) / 1000;
+    // One finished item says little (the first email goes out at once, the pause comes after it): estimate from the typical pace until two are done.
+    const left = known ? (j.done >= 2 ? (elapsed / j.done) * (j.total - j.done) : (info.each ?? 30) * (j.total - j.done)) : null;
+    const time = left != null && j.total > j.done ? `${minutes(left).replace(/^a/, 'A')} left. ` : !known ? 'This usually takes a minute or two for each type and town, then about a minute per business. ' : '';
+    $('pgNote').textContent = `${time}Keep Lead Engine open (this page and the window it started from). You can keep reviewing emails while it runs. Stopping is safe: it picks up where it left off.`;
+  } else {
+    $('pgTitle').textContent = j.stopped ? `${info.doing}: stopped` : failed ? `${info.doing}: stopped with a problem` : `${info.doing}: finished`;
+    pill.textContent = failed ? 'Stopped with a problem' : 'Ready';
+    // Nothing could be confirmed because the provider blocks the check: say so in plain words and offer the way on.
+    const blocked = !failed && !j.stopped && /deferred/i.test(j.message || '') && /port 25 filtered/.test(j.log) && !j.log.startsWith('> leadgen contacts --best-guess');
+    $('pgNote').textContent = blocked
+      ? 'No address could be confirmed: your internet provider blocks the direct check, and these businesses do not list an address on their website. You can use the most likely address for each (some will bounce), or save a MillionVerifier key in Settings to confirm them first.'
+      : (j.message || 'Done.').replace(/^./, (c) => c.toUpperCase());
+    $('pgGuess').hidden = !blocked;
+  }
+  if (j.running) $('pgGuess').hidden = true;
+  const log = $('log');
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  if (log.textContent !== j.log) { log.textContent = j.log; if (atBottom) log.scrollTop = log.scrollHeight; }
+}
+
+$('pgGuess').onclick = () => {
+  try { localStorage.setItem('bestGuess', '1'); } catch {} // remembered, so the next search does the same
+  run({ cmd: 'contacts', ...prefs(), bestGuess: true });
+};
+
+function render() {
+  renderToday(); renderStages(); renderTable(); renderProgress();
+  const u = unreadTotal(), c = callQueue().length;
+  $('chatBadge').hidden = !u; $('chatBadge').textContent = u;
+  $('callBadge').hidden = !c; $('callBadge').textContent = c;
+  if (page === 'calls') {
+    const q = renderCallList();
+    // The open card's business was filed or the list was put back: show what is there now.
+    if (callId ? !callLeads.some((l) => l.id === callId) : q.length) renderCalls().catch(fail);
+  }
+  if (page === 'chats' && u !== shownUnread) { shownUnread = u; renderChatList().catch(() => {}); } // a new reply came in
+}
+
+// ---- Data ------------------------------------------------------------------------------------------------------
+
+async function loadLeads() {
+  // Email outreach and Phone calls are separate systems: each sees only its own businesses. What they share is the
+  // record of each business (emailed, called, what came back), which the saved sheets and the look-up read.
+  allLeads = await api('/api/leads');
+  leads = allLeads.filter((l) => l.status !== 'CALL');
+  callLeads = allLeads.filter((l) => l.status === 'CALL');
+  loaded = true;
+  render();
+}
+async function loadSetup(fresh) { setup = await api(`/api/setup${fresh ? '?fresh=1' : ''}`); renderSetup(); renderToday(); }
+
+async function poll() {
+  try {
+    const j = await api('/api/job');
+    const finished = job?.running && j && !j.running;
+    job = j;
+    if (finished || j?.running) await loadLeads(); else renderProgress();
+    if (finished) { loadSetup(); if (page === 'chats') renderChatList().catch(() => {}); }
+  } catch (e) {
+    $('pill').className = 'pill err';
+    $('pill').textContent = 'Lead Engine is not answering';
+  }
+}
+
+async function run(body) {
+  try {
+    dismissedJob = null;
+    job = await api('/api/run', body);
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) { fail(e); }
+}
+
+async function sendQueue() {
+  const b = blocked('send');
+  if (b) return toast(b.text, { kind: 'error', action: { label: 'Open Settings', fn: openSettings } });
+  const firsts = inStage('approved').length;
+  const due = followUpsDue();
+  const room = setup.cap == null ? Infinity : Math.max(0, setup.cap - setup.sentToday); // no cap set: no limit
+  if (room === 0) return toast(`Today's limit of ${setup.cap} emails is reached. The rest go out tomorrow.`);
+  const checks = [];
+  if (!setup.sendWindowOpen) checks.push({ key: 'anyTime', required: true, label: 'Send now anyway. It is outside business hours (weekdays 8 to 5), when owners are less likely to read it.' });
+  const needsTick = due > 0 && !setup.values.IMAP_HOST;
+  if (needsTick) checks.push({ key: 'skipInboxCheck', label: `Also send the ${plural(due, 'follow-up')}. I have checked my inbox and none of those businesses has replied.` });
+  const warns = setup.issues.filter((i) => i.level === 'warn').length;
+  const r = await ask({
+    title: 'Send emails now?', ok: 'Send', danger: true, checks,
+    text: `${firsts + due > room ? `${room} of ` : ''}${plural(firsts, 'approved email')}${due ? ` and ${plural(due, 'follow-up')}${needsTick ? ' (only if you tick the box below)' : ''}` : ''} will go to real businesses now, one every 1 to 2 minutes${firsts + due > room ? `; the rest wait for tomorrow (today's limit is ${setup.cap}, ${setup.sentToday} sent so far)` : ''}. Follow-ups go first.${warns ? ` Setup still has ${plural(warns, 'suggestion')} about whether emails reach the inbox.` : ''} Keep this window open until it finishes.`,
+  });
+  if (r) run({ cmd: 'outreach', send: true, anyTime: Boolean(r.anyTime), skipInboxCheck: Boolean(r.skipInboxCheck) });
+}
+
+function exportCsv() {
+  const cell = (v) => { const s = String(v ?? ''); return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
+  const head = ['Business', 'Type', 'City', 'State', 'Website', 'Stage', 'Outcome', 'Finding', 'Contact', 'Email', 'Fit', 'Google rating', 'Google reviews', 'Sent'];
+  const lines = shown().map((l) => [l.business_name, l.niche, l.city, l.state, l.root_domain, stageOf(l).label, OUTCOMES[l.outcome] ?? '', l.audit_primary_flaw, l.contact_name, l.verified_email, l.score, l.google_rating, l.google_review_count, l.sent_at].map(cell).join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([[head.map(cell).join(','), ...lines].join('\r\n')], { type: 'text/csv' }));
+  a.download = `leads-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ---- Saved sessions: file the page away as a sheet, keep it on file, look a business up later ----------------
+
+/** Save session (with its spreadsheet) or Clear page (without). Either way nothing is deleted: the businesses leave the page and stay on file. */
+async function fileAway(action, system = 'email') {
+  const calls = system === 'calls';
+  const n = (calls ? callLeads : leads).length;
+  if (!n) return toast('The page is already empty.');
+  if (job?.running) return toast('A step is running. Wait for it to finish, or stop it, first.');
+  const save = action === 'save';
+  const queued = calls ? 0 : inStage('approved').length;
+  const sent = calls ? 0 : leads.filter((l) => l.status === 'SENT').length;
+  const all = `All ${plural(n, 'business', 'businesses')}`;
+  if (!(await ask({
+    title: save ? `Save this ${calls ? 'call' : 'email'} session and clear the page?` : `Clear the ${calls ? 'Phone calls' : 'Email outreach'} page?`, ok: save ? 'Save and clear' : 'Clear the page', danger: !save,
+    text: `${save ? `${all} on the page are saved as a spreadsheet, which downloads now, and then taken off the page.` : `${all} are taken off the page, without a spreadsheet.`} They stay on file, so a later search will not bring them back and nobody is contacted twice. The ${calls ? 'Email outreach' : 'Phone calls'} page is not touched.${queued ? ` ${plural(queued, 'approved email')} that ${queued === 1 ? 'has' : 'have'} not gone out will not be sent.` : ''}${sent ? ` The ${plural(sent, 'email')} already sent keep their follow-ups, and replies still show up in Chats.` : ''} You can put it back any time from ${calls ? '"have I contacted a business before?" at the top of this page' : 'More, Saved sessions'}.`,
+  }))) return;
+  try {
+    const r = await api('/api/sessions', { action, system });
+    if (save) downloadSheet(r.name);
+    filter = null;
+    await loadLeads();
+    toast(`${plural(r.businesses, 'business', 'businesses')} filed as "${r.name}".${save ? ' The spreadsheet is in your Downloads folder.' : ''}${(calls ? callLeads : leads).length ? ` ${plural((calls ? callLeads : leads).length, 'business', 'businesses')} with a reply you have not read yet stayed on the page.` : ''}`, { action: { label: 'Undo', fn: () => restoreSession(r.name) } });
+  } catch (e) { fail(e); }
+}
+const downloadSheet = (name) => { const a = document.createElement('a'); a.href = `/api/sessions/sheet?name=${encodeURIComponent(name)}`; a.download = ''; a.click(); };
+async function restoreSession(name) {
+  try { const r = await api('/api/sessions', { action: 'restore', name }); await loadLeads(); toast(`${plural(r.businesses, 'business', 'businesses')} put back on the page.`); if ($('sessions').open) renderSessions(); } catch (e) { fail(e); }
+}
+
+async function renderSessions() {
+  const q = $('ssQ').value.trim();
+  const r = await api(`/api/sessions${q ? `?q=${encodeURIComponent(q)}` : ''}`);
+  setHtml($('ssFound'), !q ? '' : !r.found.length ? '<p class="callout">Not on file: you have not seen a business matching that.</p>'
+    : `<table class="res" style="margin-bottom:6px"><thead><tr><th>Business</th><th style="text-align:left">Where it is</th><th style="text-align:left">How far it got</th><th style="text-align:left">Contact</th></tr></thead><tbody>${r.found.map((l) => `<tr>
+        <td><button class="rowlink" data-id="${l.id}">${esc(l.business_name)}</button><div class="muted" style="font-size:12px">${esc(l.niche)} · ${esc(l.city)}</div></td>
+        <td style="text-align:left">${l.session ? esc(l.session) : 'On the page now'}</td>
+        <td style="text-align:left">${l.status === 'CALL' ? `Phone calls: ${l.call_attempts ? `called ${plural(l.call_attempts, 'time')}` : 'not called yet'}${l.outcome ? `, ${esc(OUTCOMES[l.outcome].toLowerCase())}` : ''}` : `Email: ${esc(stageOf(l).label.toLowerCase())}`}${l.sent_at ? `<div class="muted" style="font-size:12px">emailed ${esc(when(l.sent_at))}${l.outcome ? `, ${esc(OUTCOMES[l.outcome].toLowerCase())}` : ''}</div>` : ''}</td>
+        <td style="text-align:left">${esc(l.verified_email || l.phone || '')}</td></tr>`).join('')}</tbody></table>`);
+  setHtml($('ssList'), r.sessions.length ? `<h3 class="sec" style="margin:8px 0 6px">Sessions</h3><table class="res"><thead><tr><th>Session</th><th>Businesses</th><th>Emailed</th><th>Replied</th><th style="width:310px"></th></tr></thead><tbody>${r.sessions.map((s) => `<tr>
+      <td>${esc(s.name)}</td><td class="num">${s.businesses}</td><td class="num">${s.sent}</td><td class="num">${s.replied}</td>
+      <td><button class="btn sm" data-sheet="${esc(s.name)}">Download sheet</button> <button class="btn sm" data-restore="${esc(s.name)}">Put back on the page</button></td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty"><b>No saved sessions yet</b><span>"Save session" at the top of the page files everything on it as a spreadsheet and clears the page.</span></div>');
+}
+async function openSessions() { $('ssQ').value = ''; try { await renderSessions(); $('sessions').showModal(); $('ssQ').focus(); } catch (e) { fail(e); } }
+let ssTimer;
+$('ssQ').oninput = () => { clearTimeout(ssTimer); ssTimer = setTimeout(() => renderSessions().catch(fail), 250); };
+$('sessions').onclick = async (e) => {
+  const row = e.target.closest('[data-id]');
+  if (row) return openLead(Number(row.dataset.id));
+  const sheet = e.target.closest('[data-sheet]');
+  if (sheet) return downloadSheet(sheet.dataset.sheet);
+  const back = e.target.closest('[data-restore]');
+  if (back && await ask({ title: 'Put this session back on the page?', text: `Everything filed in "${back.dataset.restore}" comes back, in the stage it was in. Approved emails that had not gone out are in the send queue again.`, ok: 'Put it back' })) restoreSession(back.dataset.restore);
+};
+$('saveSession').onclick = () => fileAway('save', 'email');
+$('clearPage').onclick = () => fileAway('clear', 'email');
+$('clSave').onclick = () => fileAway('save', 'calls');
+$('clClear').onclick = () => fileAway('clear', 'calls');
+$('clPictures').onclick = () => {
+  if (job?.running) return toast('Another step is running. Try again when it finishes.');
+  run({ cmd: 'mockups' });
+};
+
+// ---- One lead --------------------------------------------------------------------------------------------------
+
+const row2 = (label, value) => (value === null || value === undefined || value === '' ? '' : `<dt>${label}</dt><dd>${value}</dd>`);
+const yesNo = (v) => (v === null || v === undefined ? '' : v ? 'Yes' : '<span style="color:var(--danger)">No</span>');
+
+async function leadAction(id, body) {
+  const l = await api(`/api/leads/${id}/action`, body);
+  loadLeads();
+  return l;
+}
+
+async function openLead(id) {
+  let l;
+  try { l = await api(`/api/leads/${id}`); } catch (e) { return fail(e); }
+  let a = {};
+  try { a = JSON.parse(l.audit_raw_json || '{}'); } catch {}
+  const s = stageOf(l);
+  const site = l.website_url ? `<a href="${esc(l.website_url)}" target="_blank" rel="noopener noreferrer">${esc(l.root_domain || l.website_url)}</a>` : 'No website';
+  const others = (a.flaws || []).slice(1);
+  const midSend = l.status === 'FAILED' && /stopped mid-send|may have been delivered/.test(l.failure_reason || '');
+  const foot = [];
+  if (l.status === 'SENT' || (l.status === 'CALL' && l.outcome)) foot.push('<button class="btn primary" data-do="chat">Open the conversation</button>');
+  if (l.status === 'CALL' && !l.outcome) foot.push('<button class="btn primary" data-do="call">Open in the call list</button>');
+  if (l.status === 'PITCHED') foot.push(`<button class="btn primary" data-do="review">${l.approved_at ? 'Edit this email' : 'Review this email'}</button>`);
+  if (l.status === 'PITCHED' && l.approved_at) foot.push('<button class="btn" data-do="unapprove">Take out of the send queue</button>');
+  if (l.status === 'SKIPPED') foot.push('<button class="btn" data-do="restore">Put back in the list</button>');
+  if (midSend) foot.push('<button class="btn" data-do="mark_sent">It was sent</button><button class="btn" data-do="not_sent">It was not sent</button>');
+  else if (l.status === 'FAILED') foot.push('<button class="btn" data-do="retry">Try again</button>');
+  if (!['SENT', 'SKIPPED'].includes(l.status)) foot.push('<button class="btn danger" data-do="skip">Never email them</button>');
+  const followUp = l.status !== 'SENT' ? '' : l.outcome ? 'No more follow-ups: something came back.'
+    : l.follow_up_due ? `Follow-up ${l.follow_up_due} is due and goes out with the next Send.`
+    : `${l.followups_sent ? `${plural(l.followups_sent, 'follow-up')} sent${l.last_followup_at ? `, the last on ${esc(when(l.last_followup_at))}` : ''}. ` : ''}${(l.followups_sent ?? 0) < Number(setup.values.FOLLOW_UPS ?? 2) ? 'The next one goes out when it is due (4 and 9 days after the first email), unless something comes back first.' : 'No more are planned.'}`;
+  $('leadBody').innerHTML = `
+    <div class="d-head"><div><h2 id="ldName">${esc(l.business_name)}</h2><div style="margin-top:6px"><span class="badge ${s.key === 'replied' ? 'solid' : ''}" style="--c:var(${s.c})">${s.label}</span> <span class="muted">${esc(l.niche)} · ${esc(l.city)}, ${esc(l.state)}</span></div></div><button class="btn sm icon x" data-do="close" aria-label="Close">${ICON.close}</button></div>
+    <div class="d-body">
+      ${l.session ? `<p class="callout">Off the page: filed in "${esc(l.session)}". It is kept on file so it is not found or emailed again.</p>` : ''}
+      <p class="callout ${l.status === 'FAILED' ? 'warn' : ''}" style="--c:var(${s.c})">${l.failure_reason ? esc(reason(l.failure_reason)) : esc(s.help)}</p>
+      ${l.status === 'SENT' || l.status === 'CALL' ? `
+        <h3 class="sec">What happened</h3>
+        ${l.unread ? `<p class="callout" style="--c:var(--s-replied)"><b>${plural(l.unread, 'new reply', 'new replies')}.</b> Open the conversation to read and answer.</p>` : ''}
+        <div class="outcomes" role="group" aria-label="What happened">${Object.entries(OUTCOMES).map(([k, label], i, all) => `<button class="btn sm ${i === all.length - 1 ? 'last' : ''}" data-outcome="${k}" aria-pressed="${l.outcome === k}">${label}</button>`).join('')}${l.outcome && l.outcome !== 'opted_out' ? '<button class="btn sm ghost" data-outcome="">Clear</button>' : ''}</div>
+        <label class="field">Notes<textarea id="ldNote" rows="2" maxlength="1000" placeholder="What they said, next step, when to call">${esc(l.outcome_note)}</textarea></label>
+        <div><button class="btn sm" data-do="note">Save notes</button></div>
+        ${l.sent_at ? `<p class="muted" style="font-size:13px">Sent ${esc(when(l.sent_at))}. ${followUp}</p>` : `<p class="muted" style="font-size:13px">Called ${plural(l.call_attempts ?? 0, 'time')}${l.last_called_at ? `, last ${esc(when(l.last_called_at))}` : ''}.</p>`}
+        ${l.follow_up_preview ? `<details><summary class="disc muted" style="font-size:13px">Show the follow-up that will be sent</summary><pre class="email-box" style="margin-top:8px">${esc(l.follow_up_preview)}</pre></details>` : ''}` : ''}
+      <h3 class="sec">Business</h3>
+      <dl>${row2('Website', site)}${row2('Address', esc(l.address))}${row2('Phone', esc(l.phone))}
+        ${row2('Google', l.google_rating != null ? `<span class="star">★</span>${l.google_rating} from ${plural(l.google_review_count ?? 0, 'review')}` : '')}
+        ${row2('Fit', `<span class="fit num ${l.score >= 70 ? 'hi' : l.score < 45 ? 'lo' : ''}">${l.score}</span> out of 100`)}</dl>
+      <h3 class="sec">Website check</h3>
+      ${l.audit_primary_flaw ? `<p class="callout"><b>Main finding:</b> ${esc(l.audit_primary_flaw)}</p>` : `<p class="muted">${l.status === 'DISCOVERED' ? 'Not checked yet.' : 'Checked: nothing on the site is worth writing to them about.'}</p>`}
+      ${others.length ? `<div><p class="muted" style="font-size:13px;margin-bottom:4px">Also found</p><ul class="plain">${others.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
+      ${l.has_screenshot ? `<div><p class="muted" style="font-size:13px;margin-bottom:6px">Their site on a phone, when it was checked. The email offers this picture: attach it when they reply.</p><a href="/api/leads/${l.id}/screenshot" target="_blank" rel="noopener" title="Open full size"><img class="shot" src="/api/leads/${l.id}/screenshot" alt="Their website as it looks on a phone"></a></div>` : ''}
+      <dl>
+        ${row2('Address leads to', esc(a.redirectedOffsite))}${row2('Already on the site', esc((a.review?.has || []).join(', ')))}
+        ${row2('Booking or ordering', esc(l.audit_booking_tool))}${row2('Chat', esc(l.audit_chat_widget))}${row2('Built with', esc(l.audit_cms_detected))}
+        ${row2('Load time', l.audit_load_ms != null ? `${(l.audit_load_ms / 1000).toFixed(1)} seconds` : '')}
+        ${row2('Secure (https)', yesNo(l.audit_ssl_valid))}${row2('Fits a phone screen', a.mobileOverflow != null ? yesNo(!a.mobileOverflow && l.audit_has_viewport) : '')}
+        ${row2('Phone number is tappable', a.telLinks != null && a.phoneShown !== false ? yesNo(a.telLinks > 0) : '')}${row2('Broken links', l.audit_broken_links_count || '')}
+      </dl>
+      <h3 class="sec">Who to write to</h3>
+      <dl>${row2('Email', esc(l.verified_email) || '<span class="muted">Not found yet</span>')}
+        ${row2('How we know', l.email_verification_method ? esc(METHOD[l.email_verification_method] || l.email_verification_method) : '')}
+        ${row2('Name', esc([l.owner_first_name, l.owner_last_name].filter(Boolean).join(' ') || l.contact_name) || '<span class="muted">Not found; the email opens with "Hello,"</span>')}
+        ${row2('Role', esc(l.owner_role))}${row2('Found on', esc(l.owner_source))}</dl>
+      ${l.warnings.map((w) => `<p class="callout warn">${esc(w)}</p>`).join('')}
+      <h3 class="sec">The email</h3>
+      ${l.pitch_body ? `<p style="font-size:13px"><b>Subject:</b> ${esc(l.pitch_subject)}</p><div><pre class="email-box has-sig">${esc(l.pitch_body)}</pre><pre class="sigbox" aria-label="Added automatically">${esc(l.signature)}</pre></div>` : '<p class="muted">Not written yet.</p>'}
+      ${l.approved_at && l.status === 'PITCHED' ? `<p class="muted" style="font-size:13px">Approved ${esc(when(l.approved_at))}.</p>` : ''}
+      <p class="muted" style="font-size:12px">Added ${esc(when(l.created_at))} · last changed ${esc(when(l.updated_at))}${l.status !== 'SKIPPED' && l.verified_email ? ' · <button class="muted" data-do="optout" style="text-decoration:underline">They asked not to be emailed</button>' : ''}</p>
+    </div>
+    ${foot.length ? `<div class="d-foot">${foot.join('')}</div>` : ''}`;
+  const d = $('lead');
+  if (!d.open) d.showModal();
+  d.onclick = async (e) => {
+    if (e.target === d) return d.close(); // the backdrop
+    const out = e.target.closest('[data-outcome]');
+    const doIt = e.target.closest('[data-do]')?.dataset.do;
+    try {
+      if (out) {
+        // "Opted out" is permanent and reaches every device, so it gets the same question as the link at the bottom.
+        if (out.dataset.outcome === 'opted_out' && !(await ask({ title: 'Record that they asked not to be emailed?', text: `${l.verified_email} goes on your do-not-email list on every device and will never be written to again. This cannot be undone here.`, ok: 'Do not email them again', danger: true }))) return;
+        await leadAction(id, { action: 'outcome', outcome: out.dataset.outcome || null, note: $('ldNote').value });
+        return openLead(id);
+      }
+      if (!doIt) return;
+      if (doIt === 'close') return d.close();
+      if (doIt === 'review') { d.close(); return openReview(id); }
+      if (doIt === 'chat') { d.close(); return openChats(id); }
+      if (doIt === 'call') { d.close(); return openCalls(id); }
+      if (doIt === 'note') { await leadAction(id, { action: 'outcome', outcome: l.outcome, note: $('ldNote').value }); return toast('Notes saved.'); }
+      if (doIt === 'skip' && !(await ask({ title: `Never email ${l.business_name}?`, text: 'They move to Skipped. You can put them back later from there.', ok: 'Never email them', danger: true }))) return;
+      if (doIt === 'optout' && !(await ask({ title: 'Record that they asked not to be emailed?', text: `${l.verified_email} goes on your do-not-email list on every device and will never be written to again, from this lead or any other. This cannot be undone here.`, ok: 'Do not email them again', danger: true }))) return;
+      await leadAction(id, { action: doIt });
+      if (doIt === 'skip') toast(`${l.business_name} will not be emailed.`, { action: { label: 'Undo', fn: () => leadAction(id, { action: 'restore' }).then(() => $('lead').open && openLead(id)).catch(fail) } });
+      openLead(id);
+    } catch (err) { fail(err); }
+  };
+}
+
+// ---- Review: one written email at a time, best prospects first -------------------------------------------------
+
+let rvIds = [];
+let rvAt = 0;
+let rvLead = null;
+const words = (s) => s.split(/\s+/).filter(Boolean).length;
+const rvDirty = () => Boolean(rvLead) && ($('rvSubject').value !== (rvLead.pitch_subject || '') || $('rvBody').value !== (rvLead.pitch_body || ''));
+const keepEdits = async () => rvDirty() && !(await ask({ title: 'Discard your edits?', text: 'You changed this email and have not approved it. Approving saves your changes.', ok: 'Discard edits', danger: true }));
+
+async function openReview(startId) {
+  const waiting = inStage('review').sort((a, b) => b.score - a.score).map((l) => l.id);
+  rvIds = startId && !waiting.includes(startId) ? [startId, ...waiting] : waiting;
+  rvAt = startId ? rvIds.indexOf(startId) : 0;
+  if (!$('review').open) $('review').showModal();
+  await showReview(startId);
+}
+
+async function showReview(only) {
+  rvLead = null;
+  try {
+    while (rvAt < rvIds.length) {
+      const l = await api(`/api/leads/${rvIds[rvAt]}`);
+      if (l.status === 'PITCHED' && (!l.approved_at || l.id === only)) { rvLead = l; break; }
+      rvAt++; // handled meanwhile (another device, or sent)
+    }
+  } catch (e) { fail(e); }
+  const l = rvLead;
+  $('rvEditor').hidden = $('rvFoot').hidden = !l;
+  $('rvDone').hidden = Boolean(l);
+  $('rvBar').style.width = `${rvIds.length ? ((l ? rvAt : rvIds.length) / rvIds.length) * 100 : 100}%`;
+  if (!l) {
+    const n = inStage('approved').length;
+    $('rvName').textContent = 'Review emails';
+    $('rvMeta').textContent = '';
+    $('rvPos').textContent = '';
+    const later = inStage('review').length;
+    $('rvDone').querySelector('h2').textContent = later ? `${plural(later, 'email')} left for later` : 'All caught up';
+    $('rvDoneText').textContent = `${n ? `${plural(n, 'approved email')} ${n === 1 ? 'is' : 'are'} waiting in the send queue.` : 'Nothing is waiting in the send queue.'}${later ? '' : ''}`;
+    $('rvSendNow').hidden = !n || Boolean(later) || Boolean(blocked('send'));
+    $('rvAgain').hidden = !later;
+    (later ? $('rvAgain') : $('rvDoneClose')).focus();
+    return;
+  }
+  let a = {};
+  try { a = JSON.parse(l.audit_raw_json || '{}'); } catch {}
+  $('rvName').textContent = l.business_name;
+  $('rvMeta').innerHTML = `${esc(l.niche)} · ${esc(l.city)}, ${esc(l.state)}${l.website_url ? ` · <a href="${esc(l.website_url)}" target="_blank" rel="noopener noreferrer">${esc(l.root_domain || 'website')}</a>` : ''}${l.google_rating != null ? ` · <span class="star">★</span>${l.google_rating} (${l.google_review_count ?? 0})` : ''} · fit ${l.score}`;
+  $('rvPos').textContent = `${rvAt + 1} of ${rvIds.length}`;
+  $('rvSide').innerHTML = `
+    <div><div class="overline" style="margin-bottom:6px">What the email is about</div><p class="callout">${esc(l.audit_primary_flaw)}</p>${a.redirectedOffsite ? `<p class="muted" style="font-size:13px;margin-top:6px">It currently leads to ${esc(a.redirectedOffsite)}.</p>` : ''}</div>
+    ${l.warnings.map((w) => `<p class="callout warn">${esc(w)}</p>`).join('')}
+    <p class="muted" style="font-size:13px">Open their site and check the finding is true before you approve. You are the last check.</p>
+    ${(a.review?.has || []).length ? `<div><div class="overline" style="margin-bottom:4px">Already on their site</div><p style="font-size:13px;color:var(--text-2)">${esc(a.review.has.join(', '))}</p></div>` : ''}
+    ${(a.flaws || []).length > 1 ? `<div><div class="overline" style="margin-bottom:4px">Also found</div><ul class="plain">${a.flaws.slice(1).map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
+    ${l.has_screenshot ? `<div><div class="overline" style="margin-bottom:6px">Their site on a phone</div><a href="/api/leads/${l.id}/screenshot" target="_blank" rel="noopener" title="Open full size"><img class="shot" src="/api/leads/${l.id}/screenshot" alt="Their website as it looks on a phone"></a></div>` : ''}`;
+  $('rvTo').innerHTML = `To <b>${esc(l.verified_email)}</b>${l.contact_name ? ` (${esc(l.contact_name)})` : ''}`;
+  $('rvSubject').value = l.pitch_subject || '';
+  $('rvBody').value = l.pitch_body || '';
+  $('rvSig').textContent = l.signature;
+  $('rvNote').value = '';
+  $('rvBack').disabled = rvAt === 0;
+  countWords();
+  $('rvBody').focus();
+}
+function countWords() { const n = words($('rvBody').value); $('rvWords').textContent = `· ${plural(n, 'word')}${n > 110 ? ', long: owners stop reading around 90' : ''}`; }
+
+async function reviewAction(body, button) {
+  const lead = rvLead;
+  const buttons = document.querySelectorAll('#review button');
+  const label = button.innerHTML;
+  buttons.forEach((b) => (b.disabled = true));
+  if (body.action === 'rewrite') button.textContent = 'Rewriting, up to a minute…';
+  try {
+    const l = await leadAction(lead.id, body);
+    if (body.action === 'rewrite') { rvLead = l; $('rvSubject').value = l.pitch_subject; $('rvBody').value = l.pitch_body; $('rvNote').value = ''; countWords(); return; }
+    const at = rvAt;
+    const undo = async (action) => { try { await leadAction(lead.id, { action }); if ($('review').open) { rvAt = at; showReview(); } } catch (e) { fail(e); } };
+    if (body.action === 'approve') toast(`Approved ${lead.business_name}. It is in the send queue.`, { action: { label: 'Undo', fn: () => undo('unapprove') } });
+    if (body.action === 'skip') toast(`${lead.business_name} will not be emailed.`, { action: { label: 'Undo', fn: () => undo('restore') } });
+    rvAt++;
+    await showReview();
+  } catch (e) { fail(e); } finally {
+    buttons.forEach((b) => (b.disabled = false));
+    button.innerHTML = label;
+    $('rvBack').disabled = rvAt === 0;
+  }
+}
+const rvMove = async (step) => { if (await keepEdits()) return; rvAt = Math.max(0, rvAt + step); showReview(step < 0 ? rvIds[rvAt] : undefined); };
+
+$('rvBody').oninput = countWords;
+$('rvApprove').onclick = async (e) => {
+  const b = e.currentTarget;
+  // An address that may bounce or miss the owner is only queued on an explicit yes: two bounces pause a day's sending.
+  if (rvLead.riskyAddress && !(await ask({ title: 'Queue this address anyway?', text: rvLead.warnings.filter((w) => /address|mailbox/i.test(w)).join(' '), ok: 'Queue it anyway', danger: true }))) return;
+  reviewAction({ action: 'approve', subject: $('rvSubject').value, body: $('rvBody').value, confirmRisk: Boolean(rvLead.riskyAddress) }, b);
+};
+$('rvRewrite').onclick = async (e) => { const b = e.currentTarget; if (blocked('ai')) return toast(blocked('ai').text, { kind: 'error' }); if (!(await keepEdits())) reviewAction({ action: 'rewrite', note: $('rvNote').value }, b); };
+$('rvNote').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('rvRewrite').click(); } };
+$('rvSkip').onclick = (e) => reviewAction({ action: 'skip' }, e.currentTarget);
+$('rvNext').onclick = () => rvMove(1);
+$('rvBack').onclick = () => rvMove(-1);
+$('review').onkeydown = (e) => {
+  if (!rvLead) return;
+  if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); $('rvApprove').click(); }
+  if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); rvMove(1); }
+  if (e.altKey && e.key === 'ArrowLeft' && rvAt > 0) { e.preventDefault(); rvMove(-1); }
+};
+const closeReview = async () => { if (!(await keepEdits())) { rvLead = null; $('review').close(); } };
+$('rvClose').onclick = closeReview;
+$('rvDoneClose').onclick = () => $('review').close();
+$('review').oncancel = (e) => { if (rvDirty()) { e.preventDefault(); closeReview(); } };
+$('review').onclose = () => loadLeads();
+$('rvSendNow').onclick = () => { $('review').close(); sendQueue(); };
+$('rvAgain').onclick = () => openReview();
+
+// ---- Find businesses -------------------------------------------------------------------------------------------
+
+const TYPE_GROUPS = {
+  Trades: ['HVAC', 'Plumbing', 'Electrician', 'Roofing', 'Landscaping', 'Lawn care', 'Pest control', 'Garage door repair',
+    'Concrete contractor', 'Painting contractor', 'Auto repair', 'House cleaning', 'Tree service', 'Fencing contractor'],
+  Storefronts: ['Hair salon', 'Barber shop', 'Nail salon', 'Restaurant', 'Coffee shop', 'Bakery', 'Boutique', 'Florist',
+    'Gym', 'Pet grooming', 'Gift shop', 'Furniture store', 'Jewelry store', 'Bike shop'],
+};
+$('types').innerHTML = Object.entries(TYPE_GROUPS).map(([group, types]) =>
+  `<div class="group overline">${group}</div>${types.map((t, i) => `<label class="chip"><input type="checkbox" name="type" value="${esc(t)}" ${group === 'Trades' && i < 4 ? 'checked' : ''}>${esc(t)}</label>`).join('')}`).join('');
+const splitList = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+function searchPlan() {
+  const f = new FormData($('findForm'));
+  return { f, types: [...new Set([...f.getAll('type'), ...splitList(f.get('extra'))])], places: [...new Set(splitList(f.get('location')))] };
+}
+function showPlan() {
+  const { types, places } = searchPlan();
+  const n = types.length * places.length;
+  const per = Number(new FormData($('findForm')).get('limit')) || 20;
+  const most = n * per;
+  const hours = (most * 1.5) / 60; // about a minute and a half per business to check its site, find an address and write the draft
+  $('plan').textContent = n ? `${plural(types.length, 'type')} in ${plural(places.length, 'place')}: ${plural(n, 'search', 'searches')}, up to ${most} businesses. Finding them takes about ${plural(n, 'minute')}; preparing emails for all of them can take ${hours < 1 ? 'under an hour' : `about ${Math.round(hours)} ${Math.round(hours) === 1 ? 'hour' : 'hours'}`}. You can stop at any point.` : 'Tick at least one type and enter a town or county.';
+}
+function callsPlan() {
+  if ($('findForm').dataset.mode !== 'calls') return;
+  const { types, places } = searchPlan();
+  const n = types.length * places.length;
+  const most = n * (Number(new FormData($('findForm')).get('limit')) || 20);
+  $('plan').textContent = n ? `${plural(types.length, 'type')} in ${plural(places.length, 'place')}: ${plural(n, 'search', 'searches')}, up to ${most} businesses, about ${plural(n, 'minute')}.` : 'Tick at least one type and enter a town or county.';
+}
+function openFind(mode) {
+  const calls = mode === 'calls';
+  $('findForm').dataset.mode = calls ? 'calls' : 'email';
+  $('findTitle').textContent = calls ? 'Find businesses to call' : 'Find businesses';
+  for (const b of $('findForm').querySelectorAll('[data-cmd]')) b.hidden = (b.dataset.cmd === 'calls') !== calls;
+  $('findCallsOpt').hidden = $('findCallsNote').hidden = !calls;
+  $('findEmailNote').hidden = calls;
+  showPlan(); callsPlan();
+  $('find').showModal();
+}
+$('findForm').oninput = () => { showPlan(); callsPlan(); };
+$('findForm').onsubmit = (e) => {
+  e.preventDefault();
+  const { f, types, places } = searchPlan();
+  if (!types.length) return toast('Tick at least one type of business.', { kind: 'error', sticky: false });
+  const calls = e.submitter.dataset.cmd === 'calls';
+  const cmd = calls ? 'discover' : e.submitter.dataset.cmd;
+  if (cmd === 'pipeline' && blocked('ai')) return toast(blocked('ai').text, { kind: 'error' });
+  $('find').close();
+  run({ cmd, niche: types.join(','), location: places.join(','), state: f.get('state'), limit: Number(f.get('limit')), minReviews: Number(f.get('minReviews')), minRating: Number(f.get('minRating')),
+    storefront: f.get('storefront') === 'on', ...(cmd === 'pipeline' ? prefs() : {}), ...(calls ? { calls: f.get('noSiteOnly') === 'on' ? 'no-website' : 'all' } : {}) });
+  if (calls) toast('Finding businesses. They appear on the call list as they are found.');
+};
+
+// ---- Settings --------------------------------------------------------------------------------------------------
+
+// Each section of the Settings window: its id, its name in the side menu, a line saying what it is for, and its fields.
+const SETTINGS = [
+  ['profile', 'Your details', 'Your signature, and the address replies come back to.', [
+    ['FROM_NAME', 'Your name'], ['FROM_TITLE', 'Your title'], ['FROM_EMAIL', 'Email address you send from', 'email', 'wide'],
+    ['COMPANY_WEBSITE', 'Company website'], ['COMPANY_PHONE', 'Phone number'], ['POSTAL_ADDRESS', 'Postal address (the law requires it in every email)', 'text', 'wide']]],
+  ['mail', 'Sending account', 'The account your emails are sent from. Pick your provider to fill in the server names, then enter your address as the username. Google and Microsoft need an "app password", which you create in your account\'s security settings; your normal password will not work.', [
+    ['SMTP_HOST', 'Outgoing mail server (SMTP)'], ['SMTP_PORT', 'Port', 'number', '', 'min="1" max="65535"'], ['SMTP_USER', 'Username'], ['SMTP_PASS', 'Password', 'password']]],
+  ['inbox', 'Reply detection', 'Lets Lead Engine read your inbox to record replies, bounces and unsubscribes, so follow-ups stop on their own. It never changes or deletes anything. Leave username and password empty to use the ones above.', [
+    ['IMAP_HOST', 'Incoming mail server (IMAP)'], ['IMAP_PORT', 'Port', 'number', '', 'min="1" max="65535"'], ['IMAP_USER', 'Username (optional)'], ['IMAP_PASS', 'Password (optional)', 'password']]],
+  ['sending', 'Sending', 'Emails go out on weekdays between 8 and 5, one every 1 to 2 minutes.', [
+    ['MAX_SENDS_PER_DAY', 'Most emails per day (0 = no limit)', 'number', '', 'min="0"'], ['BOOKING_LINK', 'Booking link for calls (optional, e.g. your Calendly page)', 'url', 'wide'], ['FOLLOW_UPS', 'Follow-ups per business (0, 1 or 2)', 'number', '', 'min="0" max="2" required'],
+    ['WARM_UP', 'Start slowly: 5 on the first day, then one more for each day that has sent. Recommended for an address that has not sent in volume before.', 'checkbox', 'wide'],
+    ['AI_IDEA_IN_FIRST_EMAIL', 'Mention an AI tool we could build for them in the first email. When off, it goes in the first follow-up instead.', 'checkbox', 'wide'],
+    ['AUTO_SEND', 'Send on its own from this computer: while Lead Engine is open here, check the inbox every hour and, each weekday morning, send the emails you approved and the follow-ups that are due. Only one computer does this, and only once reply detection is set up. Nothing you have not approved is ever sent.', 'checkbox', 'wide']]],
+  ['finding', 'Finding emails', 'How addresses are found and checked before anything is written.', [
+    ['MILLIONVERIFIER_API_KEY', 'MillionVerifier key (optional): confirms addresses when your internet provider blocks direct checks', 'password', 'wide']]],
+  ['ai', 'AI', 'The AI runs on this computer through Ollama.', [
+    ['LLM_MODEL', 'AI model'], ['LLM_BASE_URL', 'AI address']]],
+];
+/** A saved password or key: shown as dots with Replace and Remove, never sent back to the page. A new one is typed hidden, with Show. */
+function secretField(key, label, wide) {
+  const saved = setup.saved[key];
+  return `<div class="secret-field ${wide ? 'wide' : ''}"><span>${label}</span><div class="secret" data-secret="${key}" data-state="${saved ? 'saved' : 'edit'}" ${saved ? 'data-had' : ''}>
+    <span class="dots" aria-hidden="true">••••••••••••••••</span><span class="tag">Saved</span>
+    <input type="password" name="${key}" autocomplete="new-password" spellcheck="false" aria-label="${esc(label)}" placeholder="${saved ? 'Paste the new one' : 'Paste it here'}">
+    <span class="gone">Removed when you save</span>
+    <button type="button" class="btn sm" data-act="show">Show</button><button type="button" class="btn sm" data-act="replace">Replace</button><button type="button" class="btn sm" data-act="remove">Remove</button><button type="button" class="btn sm" data-act="cancel">Cancel</button><button type="button" class="btn sm" data-act="undo">Undo</button>
+  </div></div>`;
+}
+function showPane(id) {
+  for (const s of $('setBody').querySelectorAll('section[data-pane]')) s.hidden = s.dataset.pane !== id;
+  for (const b of $('setBody').querySelectorAll('.set-nav button')) b.setAttribute('aria-current', String(b.dataset.pane === id));
+}
+async function openSettings(pane) {
+  try { setup = await api('/api/setup'); } catch (e) { return fail(e); }
+  const p = prefs();
+  const issues = setup.issues;
+  const nav = [...(issues.length ? [['checklist', 'Checklist', issues.length]] : []), ...SETTINGS.map(([id, title]) => [id, title])];
+  const checklist = issues.length ? `<section data-pane="checklist"><h3>Checklist</h3><p class="hint">What would make sending work, or work better. Each item is fixed in one of the sections on the left.</p>
+    <ul class="checklist">${issues.map((i) => `<li class="${i.level === 'block' ? 'block' : ''}">${esc(i.text)}</li>`).join('')}</ul></section>` : '';
+  $('setBody').innerHTML = `<nav class="set-nav" aria-label="Settings sections">${nav.map(([id, title, n]) => `<button type="button" data-pane="${id}">${title}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</nav><div class="set-pane">${checklist}` + SETTINGS.map(([id, title, hint, fields]) => `<section data-pane="${id}"><h3>${title}</h3><p class="hint">${hint}</p>${id === 'mail' ? '<div class="presets">Fill in for: <button type="button" class="btn sm" data-preset="google">Google Workspace or Gmail</button><button type="button" class="btn sm" data-preset="microsoft">Microsoft 365 or Outlook</button></div>' : ''}<div class="grid2">${fields.map(([key, label, type = 'text', wide, attrs = '']) =>
+    type === 'checkbox' ? `<label class="check wide"><input type="checkbox" name="${key}" ${(key === 'AUTO_SEND' ? setup.values[key] === setup.device : setup.values[key] === 'true') ? 'checked' : ''}> ${label}${key === 'AUTO_SEND' && setup.values[key] && setup.values[key] !== setup.device ? ` <span class="muted">(now set to send from ${esc(setup.values[key])}; ticking this moves it here)</span>` : ''}</label>`
+      : type === 'password' ? secretField(key, label, wide)
+      : `<label class="field ${wide ? 'wide' : ''}">${label}<input type="${type}" name="${key}" value="${esc(setup.values[key])}" ${attrs}></label>`).join('')}${id === 'finding' ? `
+      <label class="check wide"><input type="checkbox" id="bestGuess" ${p.bestGuess ? 'checked' : ''}> When an address cannot be confirmed, use the most likely one. Some will bounce.</label>
+      <label class="check wide"><input type="checkbox" id="skipRegistry" ${p.skipRegistry ? 'checked' : ''}> Skip the state business registry. Faster, and no Kansas security puzzle to solve, but fewer owner names are found, so more emails open with "Hello,".</label>` : ''}</div></section>`).join('') + '</div>';
+  showPane(pane && nav.some(([id]) => id === pane) ? pane : nav[0][0]);
+  $('settings').showModal();
+}
+const PRESETS = {
+  google: { SMTP_HOST: 'smtp.gmail.com', SMTP_PORT: '587', IMAP_HOST: 'imap.gmail.com', IMAP_PORT: '993' },
+  microsoft: { SMTP_HOST: 'smtp.office365.com', SMTP_PORT: '587', IMAP_HOST: 'outlook.office365.com', IMAP_PORT: '993' },
+};
+$('setBody').onclick = (e) => {
+  const pane = e.target.closest('.set-nav button')?.dataset.pane;
+  if (pane) return showPane(pane);
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  const box = e.target.closest('.secret');
+  if (act && box) {
+    const input = box.querySelector('input');
+    if (act === 'show') { input.type = input.type === 'password' ? 'text' : 'password'; e.target.textContent = input.type === 'password' ? 'Show' : 'Hide'; return; }
+    if (act !== 'replace') input.value = '';
+    box.dataset.state = act === 'replace' ? 'edit' : act === 'remove' ? 'remove' : 'saved';
+    if (act === 'replace') input.focus();
+    return;
+  }
+  const preset = PRESETS[e.target.closest('[data-preset]')?.dataset.preset];
+  if (!preset) return;
+  for (const [key, value] of Object.entries(preset)) $('setForm').elements[key].value = value;
+  if (!$('setForm').elements.SMTP_USER.value) $('setForm').elements.SMTP_USER.value = $('setForm').elements.FROM_EMAIL.value;
+  toast('Server names filled in. Add your username and app password, then save.');
+};
+async function saveSettingsForm() {
+  const values = {};
+  for (const [, , , fields] of SETTINGS) for (const [key, , type] of fields) {
+    const el = $('setForm').elements[key];
+    values[key] = key === 'AUTO_SEND' ? (el.checked ? setup.device : setup.values.AUTO_SEND === setup.device ? '' : setup.values.AUTO_SEND ?? '')
+      : type === 'checkbox' ? String(el.checked) : el.value;
+  }
+  try { localStorage.setItem('bestGuess', $('bestGuess').checked ? '1' : ''); localStorage.setItem('skipRegistry', $('skipRegistry').checked ? '1' : ''); } catch {}
+  const clear = [...$('setBody').querySelectorAll('.secret[data-state="remove"]')].map((b) => b.dataset.secret);
+  setup = await api('/api/settings', { ...values, clear });
+  renderSetup(); render();
+}
+$('setForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try { await saveSettingsForm(); $('settings').close(); toast('Settings saved.'); } catch (err) { fail(err); }
+};
+$('testEmail').onclick = async (e) => {
+  const b = e.currentTarget;
+  b.disabled = true; b.textContent = 'Sending…';
+  try { await saveSettingsForm(); const r = await api('/api/test-email', {}); toast(`Test email sent to ${r.to}. Check that it arrives in your inbox and not in spam.`, { sticky: true }); }
+  catch (err) { fail(err); } finally { b.disabled = false; b.textContent = 'Send a test email to myself'; }
+};
+
+// ---- Results ---------------------------------------------------------------------------------------------------
+
+async function openResults() {
+  let r;
+  try { r = await api('/api/results'); } catch (e) { return fail(e); }
+  const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : 'n/a');
+  const table = (title, first, rows) => `<div><h3 class="sec" style="margin-bottom:6px">${title}</h3><table class="res"><thead><tr><th>${first}</th><th>Sent</th><th>Replied</th><th>Reply rate</th><th>Meetings</th><th>Won</th><th>Bounced</th><th>Opted out</th></tr></thead>
+    <tbody>${rows.map((x) => `<tr><td>${esc(x.name)}</td><td class="num">${x.sent}</td><td class="num">${x.replied}</td><td class="num">${pct(x.replied, x.sent)}</td><td class="num">${x.meetings}</td><td class="num">${x.won}</td><td class="num">${x.bounced}</td><td class="num">${x.optedOut}</td></tr>`).join('')}</tbody></table></div>`;
+  const t = r.total;
+  const tile = (label, n, rate) => `<div class="tile"><b class="num">${n}${rate ? `<small>${rate}</small>` : ''}</b><span class="muted">${label}</span></div>`;
+  const emailHtml = !t ? '<div class="empty"><b>No emails sent yet</b><span>Once emails go out, this shows which kinds of business, which towns and which findings get replies. Replies are recorded automatically when reply detection is set up in Settings, or by hand on each sent business.</span></div>'
+    : `<div class="tiles">${tile('Sent', t.sent)}${tile('Replied', t.replied, `${pct(t.replied, t.sent)} of sent`)}${tile('Meetings', t.meetings)}${tile('Won', t.won)}${tile('Bounced', t.bounced, `${pct(t.bounced, t.sent)} of sent`)}</div>
+      ${t.sent < 30 ? `<p class="muted" style="font-size:13px">With only ${plural(t.sent, 'email')} sent, these rates are not yet a pattern. They start to mean something after a few dozen.</p>` : ''}
+      ${table('By type of business', 'Type', r.byNiche)}${table('By what the email was about', 'Finding', r.byFinding)}${table('By town', 'Town', r.byCity)}`;
+  const c = r.calls;
+  const callsHtml = c?.calls ? `<div><h3 class="sec" style="margin-bottom:6px">Phone calls</h3><div class="tiles">${tile('Calls made', c.calls)}${tile('Businesses called', c.businesses)}${tile('Said yes', c.yes, `${pct(c.yes, c.businesses)} of those called`)}${tile('Meetings', c.meetings)}${tile('Not interested', c.no)}</div></div>` : '';
+  $('resBody').innerHTML = (!t && callsHtml ? '' : emailHtml) + callsHtml;
+  $('results').showModal();
+}
+
+// ---- Wiring ----------------------------------------------------------------------------------------------------
+
+$('parked').onclick = $('stages').onclick = (e) => {
+  const pick = e.target.closest('[data-stage]');
+  const act = e.target.closest('[data-act]');
+  if (pick) { filter = filter === pick.dataset.stage ? null : pick.dataset.stage; render(); }
+  if (act) guarded(STAGES.find((s) => s.key === act.dataset.act).act);
+};
+$('q').oninput = renderTable;
+$('typeFilter').onchange = renderTable;
+$('filterChip').onclick = async (e) => {
+  if (e.target.closest('[data-clear]')) { filter = null; return render(); }
+  if (!e.target.closest('[data-retry-all]')) return;
+  const list = retryable();
+  if (!(await ask({ title: `Try ${plural(list.length, 'business', 'businesses')} again?`, text: 'Each goes back to the step it stopped at, and is picked up the next time that step runs. Emails interrupted while sending are left for you to resolve one by one.', ok: 'Try them again' }))) return;
+  let ok = 0;
+  const failed = [];
+  for (const l of list) { try { await api(`/api/leads/${l.id}/action`, { action: 'retry' }); ok++; } catch (err) { failed.push(`${l.business_name}: ${err.message}`); } }
+  filter = null;
+  await loadLeads();
+  toast(`${plural(ok, 'business', 'businesses')} put back in line.${failed.length ? ` ${failed.length} could not be: ${failed.join(' ')}` : ''}`, { kind: failed.length ? 'error' : 'ok' });
+};
+document.querySelector('thead').onclick = (e) => {
+  const th = e.target.closest('th[data-sort]');
+  if (!th) return;
+  // First click sorts, second reverses, third goes back to "most recently changed".
+  const key = th.dataset.sort;
+  sort = sort.key !== key ? { key, dir: key === 'business' ? 1 : -1 } : sort.flipped ? { key: 'recent', dir: -1 } : { key, dir: -sort.dir, flipped: true };
+  renderTable();
+};
+$('rows').onclick = (e) => { const tr = e.target.closest('tr[data-id]'); if (tr) openLead(Number(tr.dataset.id)); };
+$('setup').onclick = async (e) => {
+  if (e.target.closest('[data-settings]')) { e.preventDefault(); return openSettings(); }
+  const restart = e.target.closest('[data-restart]');
+  if (restart) {
+    e.preventDefault();
+    restart.disabled = true; restart.textContent = 'Restarting…';
+    try { await api('/api/restart', {}); } catch (err) { restart.disabled = false; restart.textContent = 'Restart now'; return fail(err); }
+    // The new version answers on the same address within a few seconds; load it as soon as it is not out of date.
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 1000));
+      const v = await fetch('/api/version').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (v && !v.stale) return location.reload();
+    }
+    return toast('It did not come back. Close Lead Engine and open it again.', { kind: 'error' });
+  }
+  const again = e.target.closest('[data-recheck]');
+  if (!again) return;
+  e.preventDefault();
+  again.disabled = true; again.textContent = 'Checking…';
+  try { await loadSetup(true); toast(blocked('ai') ? 'Still not reachable. Give it a few more seconds after opening Ollama, then check again.' : 'The AI is running.'); } catch (err) { fail(err); }
+};
+$('today').addEventListener('click', (e) => { if (e.target.closest('[data-chats]')) openChats(); });
+$('today').onclick = (e) => { const b = e.target.closest('[data-goto]'); if (b) { filter = b.dataset.goto; render(); document.querySelector('.leads').scrollIntoView({ block: 'nearest' }); } };
+$('openFind').onclick = openFind;
+$('openSettings').onclick = () => openSettings();
+$('openResults').onclick = openResults;
+$('export').onclick = exportCsv;
+$('pgClose').onclick = () => { dismissedJob = job?.startedAt; try { sessionStorage.setItem('dismissedJob', dismissedJob); } catch {} renderProgress(); };
+$('stop').onclick = async () => { if (await ask({ title: 'Stop this step?', text: 'Everything done so far is saved, and it picks up where it left off next time.', ok: 'Stop', danger: true })) api('/api/stop', {}).catch(fail); };
+$('more').onclick = async (e) => {
+  const item = e.target.closest('[data-more]')?.dataset.more;
+  if (!item) return;
+  $('more').open = false;
+  if (item === 'sessions') return openSessions();
+  if (job?.running) return toast('Wait for the current step to finish first.');
+  if (item === 'inbox') return setup.values.IMAP_HOST ? run({ cmd: 'inbox' }) : toast('Reply detection is not set up yet. Add your incoming mail server in Settings.', { action: { label: 'Open Settings', fn: openSettings } });
+  if (item === 'recheckEmails') {
+    if (await ask({ title: 'Look again for email addresses?', ok: 'Look again',
+      text: 'This opens the public Facebook page of each business that had no email address, a few seconds each. Any with an address there move from Phone calls (or Skipped) to Email outreach; ones you have called stay. Facebook does not allow automated reading of its pages and may block it for a while if it is run often.' })) run({ cmd: 'contacts', ...prefs(), recheckNoRoute: true });
+    return;
+  }
+  if (blocked('ai')) return toast(blocked('ai').text, { kind: 'error' });
+  if (item === 'recheckSkipped') return run({ cmd: 'audit', recheckSkipped: true });
+  const written = leads.filter((l) => l.status === 'PITCHED').length;
+  const n = leads.filter((l) => ['DISCOVERED', 'AUDITED', 'ENRICHED', 'VERIFIED', 'PITCHED'].includes(l.status)).length;
+  if (await ask({ title: `Recheck ${plural(n, 'website')}?`, ok: 'Recheck all', danger: written > 0,
+    text: `This takes ${minutes(n * 45)}. Owners and email addresses are kept.${written ? ` The ${plural(written, 'written email')}, including any you approved, will be thrown away, rewritten from the new findings, and need your review again.` : ''}` })) run({ cmd: 'audit', reaudit: true });
+};
+// ---- The three sections: Email outreach, Phone calls, Chats ---------------------------------------------------
+
+const PAGES = { leads: '/', calls: '/calls', chats: '/chats' };
+const TITLES = { leads: 'Lead Engine', calls: 'Phone calls', chats: 'Chats' };
+let page = Object.keys(PAGES).find((p) => PAGES[p] === location.pathname) ?? 'leads';
+let shownUnread = -1;
+function showPage(p, push = true) {
+  page = p;
+  for (const k of Object.keys(PAGES)) $(`${k}Page`).hidden = k !== p;
+  // Setup notices and the running step belong to whichever section you are looking at.
+  $(`${p}Page`).querySelector('.head').after($('setup'), $('progress'));
+  document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.page === p ? 'page' : 'false'));
+  document.title = `${TITLES[p]} · Bint and Associates`;
+  if (push && location.pathname !== PAGES[p]) history.pushState(null, '', PAGES[p]);
+  if (p === 'calls') return renderCalls().catch(fail);
+  if (p === 'chats') return renderChatList().catch(fail);
+}
+for (const k of Object.keys(PAGES)) $(`${k}Page`).hidden = k !== page;
+document.querySelector('.tabs').onclick = (e) => { const a = e.target.closest('a[data-page]'); if (a) { e.preventDefault(); showPage(a.dataset.page); } };
+window.onpopstate = () => showPage(Object.keys(PAGES).find((p) => PAGES[p] === location.pathname) ?? 'leads', false);
+
+// ---- Chats: one conversation per business --------------------------------------------------------------------
+
+const unreadTotal = () => allLeads.reduce((n, l) => n + (l.unread || 0), 0);
+let chatId = null;
+const chatDrafts = new Map(); // what you were typing to each business survives switching between them
+
+const openChats = (id) => { showPage('chats', true); if (id) renderChatList(id).catch(fail); };
+
+async function renderChatList(selectId) {
+  const list = await api('/api/conversations');
+  if (selectId) chatId = selectId;
+  else if (!list.some((c) => c.id === chatId)) chatId = (list.find((c) => c.unread) ?? list[0])?.id ?? null;
+  setHtml($('chList'), list.length ? list.map((c) => `<button class="ch-item" data-chat="${c.id}" aria-current="${c.id === chatId}">
+      <span class="t">${c.unread && c.id !== chatId ? '<i class="unread-dot" aria-label="new reply"></i>' : ''}${esc(c.business_name)}<span>${esc(when(c.last_at))}</span></span>
+      <span class="s">${c.last_direction === 'out' ? 'You: ' : ''}${esc(c.last_body.split('\n\nBest regards,')[0].replace(/\s+/g, ' ').slice(0, 100))}</span>
+      <span class="s sub">${esc(c.niche)} · ${esc(c.city)}${c.outcome ? ` · ${OUTCOMES[c.outcome]}` : ''}</span></button>`).join('')
+    : '<p class="ch-empty">No conversations yet. One starts when an email goes out or you log a call.</p>');
+  if (chatId) await renderChat(chatId);
+  else $('chMain').innerHTML = '<p class="ch-empty">Pick a business on the left.</p>';
+}
+
+function bubble(m) {
+  if (m.direction === 'note') return `<div class="ch-note">${esc(m.body)} · ${esc(when(m.at))}</div>`;
+  const cut = m.direction === 'out' ? m.body.indexOf('\n\nBest regards,') : -1;
+  const main = cut === -1 ? m.body : m.body.slice(0, cut);
+  const rest = cut === -1 ? '' : m.body.slice(cut + 2);
+  return `<div class="bubble ${m.direction}"><span class="meta">${m.direction === 'out' ? 'You' : 'They wrote'} · ${esc(when(m.at))}${m.subject ? ` · ${esc(m.subject)}` : ''}</span>${esc(main)}${rest ? `<details><summary>Signature and footer</summary>${esc(rest)}</details>` : ''}</div>`;
+}
+
+async function renderChat(id) {
+  const [l, msgs] = await Promise.all([api(`/api/leads/${id}`), api(`/api/leads/${id}/messages`)]);
+  const typing = document.activeElement?.id === 'chText';
+  const emailed = msgs.some((m) => m.direction !== 'note');
+  $('chMain').dataset.id = id;
+  $('chMain').innerHTML = `
+    <div class="ch-head">
+      <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><h3>${esc(l.business_name)}</h3>
+        <span class="muted" style="font-size:13px">${esc(l.contact_name ? `${l.contact_name} · ` : '')}${esc(l.verified_email || 'no email yet')}${l.phone ? ` · <a class="link" href="tel:${esc(l.phone)}">${esc(l.phone)}</a>` : ''}</span>
+        <button class="btn sm" style="margin-left:auto" data-details="${l.id}">Details</button></div>
+      <div class="outcomes" role="group" aria-label="What happened">${['replied', 'meeting', 'won', 'not_interested'].map((k, i, all) => `<button class="btn sm ${i === all.length - 1 ? 'last' : ''}" data-chat-outcome="${k}" aria-pressed="${l.outcome === k}">${OUTCOMES[k]}</button>`).join('')}</div>
+    </div>
+    <div class="ch-thread" id="chThread" aria-live="polite">${msgs.map(bubble).join('') || '<p class="ch-empty">Nothing here yet.</p>'}</div>
+    ${l.verified_email ? `<div class="ch-compose">
+      ${emailed ? '' : '<label class="field">Subject<input type="text" id="chSubject" maxlength="200" value="Following up on our call"></label>'}
+      <textarea id="chText" maxlength="5000" aria-label="Your reply" placeholder="${emailed ? 'Write your reply' : 'Write your first email to them'}. Your signature and the footer are added for you."></textarea>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:12px">Sent from your own mail account${emailed ? ', in the same thread' : ''}.</span>${l.has_mockup ? `<label class="check" style="font-size:13px"><input type="checkbox" id="chPicture" ${emailed ? '' : 'checked'}> Attach their sample website picture (<a class="link" href="/api/leads/${l.id}/mockup" target="_blank" rel="noopener">see it</a>)</label>` : ''}<button class="btn primary" id="chSend" style="margin-left:auto">Send <span class="kbd">Ctrl ↵</span></button></div>
+    </div>` : `<form class="ch-compose" id="chAddEmail">
+      <label class="field">Their email address, to write to them from here<input type="email" id="chEmail" maxlength="200" required placeholder="name@example.com"></label>
+      <div style="display:flex;gap:8px;align-items:center"><span class="muted" style="font-size:12px">No address yet${l.phone ? `. Their number is ${esc(l.phone)}` : ''}.</span><button class="btn primary" style="margin-left:auto">Save address</button></div>
+    </form>`}`;
+  if ($('chText')) { $('chText').value = chatDrafts.get(id) ?? ''; if (typing) $('chText').focus(); }
+  $('chThread').scrollTop = $('chThread').scrollHeight;
+  if (l.unread) { await leadAction(id, { action: 'read' }).catch(() => {}); loadLeads().catch(() => {}); }
+}
+
+async function sendChat() {
+  const id = Number($('chMain').dataset.id);
+  const text = $('chText')?.value.trim();
+  if (!text) return toast('Write a message first.');
+  const b = blocked('send');
+  if (b) return toast(b.text, { kind: 'error', action: { label: 'Open Settings', fn: openSettings } });
+  const btn = $('chSend');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    await api(`/api/leads/${id}/reply`, { text, subject: $('chSubject')?.value, attachMockup: Boolean($('chPicture')?.checked) });
+    chatDrafts.delete(id);
+    toast('Sent.');
+    await loadLeads();
+    await renderChatList(id);
+  } catch (e) { fail(e); btn.disabled = false; btn.innerHTML = 'Send <span class="kbd">Ctrl ↵</span>'; }
+}
+
+$('chList').onclick = (e) => { const b = e.target.closest('[data-chat]'); if (b) renderChatList(Number(b.dataset.chat)).catch(fail); };
+$('chMain').oninput = (e) => { if (e.target.id === 'chText') chatDrafts.set(Number($('chMain').dataset.id), e.target.value); };
+$('chMain').onsubmit = async (e) => {
+  if (e.target.id !== 'chAddEmail') return;
+  e.preventDefault();
+  const id = Number($('chMain').dataset.id);
+  try { await leadAction(id, { action: 'set_email', email: $('chEmail').value }); toast('Address saved. You can write to them now.'); await loadLeads(); await renderChatList(id); } catch (err) { fail(err); }
+};
+$('chMain').onclick = async (e) => {
+  if (e.target.closest('#chSend')) return sendChat();
+  const det = e.target.closest('[data-details]');
+  if (det) return openLead(Number(det.dataset.details));
+  const out = e.target.closest('[data-chat-outcome]');
+  if (!out) return;
+  const id = Number($('chMain').dataset.id);
+  const pressed = out.getAttribute('aria-pressed') === 'true';
+  try { await leadAction(id, { action: 'outcome', outcome: pressed ? null : out.dataset.chatOutcome }); await loadLeads(); await renderChatList(id); } catch (err) { fail(err); }
+};
+$('chMain').onkeydown = (e) => { if (e.target.id === 'chText' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendChat(); } };
+$('chCheck').onclick = () => {
+  if (!setup.values.IMAP_HOST) return toast('Replies are not being read yet. Add your incoming mail server under Reply detection in Settings.', { kind: 'error', action: { label: 'Open Settings', fn: openSettings } });
+  if (job?.running) return toast('Another step is running. Check again when it finishes.');
+  run({ cmd: 'inbox' });
+};
+
+// ---- Phone calls: who to call, what to say, what happened; and practice calls with the AI caller -------------
+
+let callId = null;
+const callDrafts = new Map(); // the email, notes and callback time you were typing for each business
+/** Callbacks that are due first, then businesses never called (best prospects first), then the ones already tried, then callbacks still to come. */
+function callQueue() {
+  const now = Date.now();
+  const rank = (l) => (l.callback_at ? (Date.parse(l.callback_at) <= now ? 0 : 3) : l.call_attempts ? 2 : 1);
+  return callLeads.filter((l) => !l.outcome).sort((a, b) => rank(a) - rank(b) || (a.callback_at && b.callback_at ? Date.parse(a.callback_at) - Date.parse(b.callback_at) : (a.call_attempts ?? 0) - (b.call_attempts ?? 0) || b.score - a.score));
+}
+const openCalls = (id) => { showPage('calls'); if (id) renderCalls(id).catch(fail); };
+
+/** The list and the counts: safe to redraw on every refresh (the open card, with what you are typing, is left alone). */
+function renderCallList() {
+  const q = callQueue();
+  const now = new Date();
+  const calledToday = callLeads.filter((l) => l.last_called_at && new Date(l.last_called_at).toDateString() === now.toDateString()).length;
+  const yes = callLeads.filter((l) => (l.call_attempts ?? 0) > 0 && POSITIVE.includes(l.outcome)).length;
+  const due = q.filter((l) => l.callback_at && Date.parse(l.callback_at) <= now.getTime()).length;
+  const hours = now.getDay() >= 1 && now.getDay() <= 5 && now.getHours() >= 9 && now.getHours() < 17;
+  setHtml($('clToday'), `<b>${plural(q.length, 'business', 'businesses')}</b> to call${due ? ` · <b>${plural(due, 'callback')}</b> due` : ''} · <b>${calledToday}</b> called today${yes ? ` · <button class="link" data-chats><b>${yes}</b> said yes (in Chats)</button>` : ''}${hours ? '' : ' · it is outside usual business hours (weekdays 9 to 5)'} · <button class="link" data-lookup>have I contacted a business before?</button>`);
+  $('clFind').className = q.length ? 'btn' : 'btn primary';
+  setHtml($('clList'), q.length ? q.map((l) => {
+    const cb = l.callback_at ? (Date.parse(l.callback_at) <= now.getTime() ? '<span class="due">callback due</span>' : `<span>call back ${esc(when(l.callback_at))}</span>`) : l.call_attempts ? `<span>called ${plural(l.call_attempts, 'time')}</span>` : '';
+    return `<button class="ch-item" data-call="${l.id}" aria-current="${l.id === callId}"><span class="t">${esc(l.business_name)}${cb}</span>
+      <span class="s">${esc(l.phone || '')}</span><span class="s sub">${esc(l.niche)} · ${esc(l.city)}${l.root_domain ? '' : ' · no website'}</span></button>`;
+  }).join('') : '<p class="ch-empty">Nobody to call yet. Press "Find businesses to call" to fill this list from Google Maps.</p>');
+  return q;
+}
+
+async function renderCalls(selectId) {
+  const q = callQueue();
+  if (selectId) callId = selectId;
+  else if (!q.some((l) => l.id === callId)) callId = q[0]?.id ?? null;
+  renderCallList();
+  if (callId) await renderCall(callId);
+  else $('clMain').innerHTML = '<p class="ch-empty">Businesses with a phone number land here: the ones with no website of their own, and the ones with no email to write to.</p>';
+}
+
+/** What to say: the firm's own words, built from what is known about them, so there is nothing to make up on the phone. */
+function callScript(l) {
+  const me = (setup.values.FROM_NAME || 'Davis').split(' ')[0];
+  const shop = l.business_name.split(/\s+[|–—-]\s+|\s*\(/)[0];
+  const food = /restaurant|bakery|coffee|cafe|café|bistro|bar|pizza|food|diner|grill|donut|dessert/i.test(l.niche);
+  const host = (() => { try { return new URL(l.website_url).hostname.replace(/^www\./, ''); } catch { return ''; } })();
+  const where = /instagram/i.test(host) ? 'your Instagram page' : /facebook/i.test(host) ? 'your Facebook page' : host ? `a page on ${host}` : 'your Google listing';
+  // For a business with a site, the finding is put in plain words; the audit's own sentence is not read aloud.
+  const noticed = /not set up for phones|wider than the screen/.test(l.audit_primary_flaw || '') ? 'it does not fit a phone screen properly' : 'a couple of things could work better';
+  const hook = l.root_domain
+    ? `I took a look at your website and ${noticed}. I would be glad to show you what I would change, free of charge.`
+    : `When I looked ${shop} up on Google, the only thing that comes up is ${where}. ${l.has_mockup ? 'I put together' : 'I would like to put together'} a picture of what a website for ${shop} could look like, with your ${food ? 'menu' : 'services'}, your hours and a way to reach you. No cost and no obligation.`;
+  const phone = setup.values.COMPANY_PHONE;
+  const from = /^wichita$/i.test((l.city || '').trim()) ? 'here in Wichita' : 'in Wichita, Kansas';
+  return {
+    script: `Hi, this is ${me} with Bint and Associates, ${from}. Did I catch you at a bad time?\n\n${hook}\n\nWould it be all right if I sent it to you? What is the best email, or should I text it to you?`,
+    voicemail: `Hi, this is ${me} with Bint and Associates, ${from}. ${l.root_domain ? 'I took a look at your website and have a couple of ideas I would like to show you, free of charge.' : `${l.has_mockup ? 'I put together' : 'I would like to put together'} a picture of what a website for ${shop} could look like and would like to send it to you. No cost.`} ${phone ? `You can reach me at ${phone}.` : 'I will try you again later this week.'} Thanks.`,
+    asks: [
+      ['How much is it?', 'The first version is free, with no obligation. If you like it, we go over the options then.'],
+      ['Who are you?', `${me}, at Bint and Associates. I build websites and software for businesses, from Wichita.`],
+      ['How did you get this number?', 'From your Google listing.'],
+      ['Not interested.', 'No problem, thanks for your time. (Then press Not interested.)'],
+      ['Stop calling me.', "Sorry to bother you, I will not call again. (Then press Don't call again.)"],
+    ],
+  };
+}
+
+// The caller for the next practice call on this card is picked as the card opens, and its opening line made while you read.
+let nextCaller = null;
+function prepareCaller(id) {
+  if (!voice.ready) return void loadVoice().then(() => voice.ready && prepareCaller(id)).catch(() => {});
+  if (nextCaller?.id === id) return;
+  nextCaller = { id };
+  api(`/api/leads/${id}/practice`, { prepare: true }).then((r) => { if (nextCaller?.id === id) Object.assign(nextCaller, r); }).catch(() => { nextCaller = null; });
+}
+async function renderCall(id) {
+  prepareCaller(id);
+  const [l, msgs] = await Promise.all([api(`/api/leads/${id}`), api(`/api/leads/${id}/messages`)]);
+  const { script, voicemail, asks } = callScript(l);
+  const google = `https://www.google.com/search?q=${encodeURIComponent(`${l.business_name} ${l.city} ${l.state}`)}`;
+  const notes = msgs.filter((m) => m.direction === 'note');
+  const d = callDrafts.get(id) ?? {};
+  $('clMain').dataset.id = id;
+  $('clMain').innerHTML = `
+    <div class="ch-head"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><h3>${esc(l.business_name)}</h3>
+      <span class="muted" style="font-size:13px">${esc(l.niche)} · ${esc(l.city)}${l.google_rating != null ? ` · <span class="star">★</span>${l.google_rating} (${l.google_review_count ?? 0})` : ''}</span>
+      <button class="btn sm" style="margin-left:auto" data-practice title="Try the AI caller on this business: you type what the owner says. Nothing is dialed.">Practice with the AI</button><button class="btn sm" data-details="${l.id}">Details</button></div></div>
+    <div class="d-body">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <a class="btn primary call-btn" href="tel:${esc(l.phone)}" aria-label="Call ${esc(l.business_name)} at ${esc(l.phone)}">${ICON.phone} ${esc(l.phone)}</a>
+        <button class="btn" data-copy="${esc(l.phone)}">Copy number</button>
+        ${l.website_url ? `<a class="btn" href="${esc(l.website_url)}" target="_blank" rel="noopener noreferrer">Their ${l.root_domain ? 'website' : 'page'}</a>` : ''}
+        <a class="btn" href="${google}" target="_blank" rel="noopener noreferrer">Look them up</a></div>
+      <p class="hint">The number dials through your phone once it is linked to this computer (the Phone Link app). Not linked? Dial it by hand.</p>
+      ${notes.length ? `<div><div class="overline" style="margin-bottom:6px">Earlier calls</div>${notes.map((m) => `<p class="muted" style="font-size:13px">${esc(when(m.at))}: ${esc(m.body.replace(/^Call: /, ''))}</p>`).join('')}</div>` : ''}
+      <div><div class="overline" style="margin-bottom:6px">What to say</div><div class="script">${esc(script)}</div></div>
+      ${l.has_mockup ? `<div><div class="overline" style="margin-bottom:6px">The sample picture for them</div>
+        <a href="/api/leads/${l.id}/mockup" target="_blank" rel="noopener" title="Open full size"><img src="/api/leads/${l.id}/mockup" alt="A sample of what a website for ${esc(l.business_name)} could look like" style="width:min(420px,100%);border:1px solid var(--line);border-radius:var(--r);display:block"></a>
+        <p class="hint" style="margin-top:6px">A picture of what their website could look like, drawn from their listing. If they give you an email, you can attach it when you write to them in Chats. <a class="link" href="/api/leads/${l.id}/mockup?save=1">Save the picture</a> to text it instead.</p></div>`
+      : l.root_domain ? '' : '<p class="hint">No sample picture yet. Press "Make sample pictures" at the top to draw one for every business on this list without a website.</p>'}
+      <details><summary class="disc">If they ask</summary><div class="asks">${asks.map(([q, a]) => `<div><b>"${esc(q)}"</b> ${esc(a)}</div>`).join('')}</div></details>
+      <details><summary class="disc">If you get their voicemail</summary><div class="script" style="margin-top:8px">${esc(voicemail)}</div></details>
+      <div class="grid2">
+        <label class="field">Their email, if they give it<input type="email" id="clEmail" maxlength="200" placeholder="name@example.com" value="${esc(d.email ?? '')}"></label>
+        <label class="field">When to call back (for "Call back later")<input type="datetime-local" id="clWhen" value="${esc(d.when ?? '')}"></label>
+        <label class="field wide">Notes<textarea id="clNote" rows="2" maxlength="1000" placeholder="Who you spoke to, what they said">${esc(d.note ?? '')}</textarea></label>
+      </div>
+    </div>
+    <div class="d-foot">
+      <button class="btn danger left" data-result="do_not_call">Don't call again</button>
+      <button class="btn" data-result="no_answer">No answer</button>
+      <button class="btn" data-result="call_back">Call back later</button>
+      <button class="btn" data-result="not_interested">Not interested</button>
+      <button class="btn" data-result="meeting">Meeting booked</button>
+      <button class="btn" data-result="interested">Interested</button>
+    </div>`;
+}
+
+const SAID = { no_answer: 'no answer', call_back: 'call back later', not_interested: 'not interested', meeting: 'meeting booked', interested: 'interested' };
+$('clFind').onclick = () => openFind('calls');
+$('clToday').onclick = (e) => { if (e.target.closest('[data-chats]')) openChats(); if (e.target.closest('[data-lookup]')) openSessions(); };
+$('clList').onclick = (e) => { const b = e.target.closest('[data-call]'); if (b) renderCalls(Number(b.dataset.call)).catch(fail); };
+$('clMain').oninput = () => callDrafts.set(Number($('clMain').dataset.id), { email: $('clEmail').value, note: $('clNote').value, when: $('clWhen').value });
+$('clMain').onclick = async (e) => {
+  if (e.target.closest('[data-practice]')) return startPractice();
+  const det = e.target.closest('[data-details]');
+  if (det) return openLead(Number(det.dataset.details));
+  const copy = e.target.closest('[data-copy]');
+  if (copy) return navigator.clipboard.writeText(copy.dataset.copy).then(() => toast('Number copied.'), () => toast('Could not copy. Select the number and copy it by hand.', { kind: 'error' }));
+  const r = e.target.closest('[data-result]');
+  if (!r) return;
+  const id = Number($('clMain').dataset.id);
+  const result = r.dataset.result;
+  const email = $('clEmail').value.trim();
+  if (email && !$('clEmail').checkValidity()) return toast('That email address does not look right.', { kind: 'error' });
+  const name = callLeads.find((l) => l.id === id)?.business_name ?? 'this business';
+  if (result === 'do_not_call' && !(await ask({ title: `Never call ${name} again?`, text: 'Their number goes on your do-not-call list on every device. It will not come back in a later search, and any other listing with the same number is closed too.', ok: "Don't call again", danger: true }))) return;
+  const q = callQueue();
+  const next = q[q.findIndex((l) => l.id === id) + 1]?.id ?? null;
+  try {
+    await leadAction(id, { action: 'call', result, note: $('clNote').value, email, callbackAt: result === 'call_back' && $('clWhen').value ? new Date($('clWhen').value).toISOString() : '' });
+    callDrafts.delete(id);
+    callId = result === 'call_back' || result === 'no_answer' ? next ?? id : next;
+    await loadLeads();
+    await renderCalls();
+    // Every result but "don't call again" (which asked first) can be taken back: the buttons sit close together.
+    const undo = { label: 'Undo', fn: async () => { try { await leadAction(id, { action: 'call_undo' }); await loadLeads(); await renderCalls(id); } catch (err) { fail(err); } } };
+    if (result === 'do_not_call') toast(`${name} will not be called again.`);
+    else toast(`${name}: ${SAID[result]}.${['interested', 'meeting'].includes(result) ? (email ? ' They are in Chats, ready for you to write to.' : ' They are in Chats; add their email there when you have it.') : ''}`, { action: undo });
+  } catch (err) { fail(err); }
+};
+
+// Practice call: the AI caller's side is the real thing (same lines, same understanding); the owner's side is typed.
+const HEARD_AS = { yes: 'a yes', no: 'a no', stop: 'a request not to be called', email: 'an email address', who: '"who is this?"', cost: 'a question about price', what: '"what is this about?"', robot: '"is this a robot?"', not_owner: 'the owner is not there', busy: 'a bad time', voicemail: 'a voicemail greeting', unclear: 'unclear' };
+const CALL_ENDS = { interested: 'Interested', call_back: 'Call back', not_interested: 'Not interested', do_not_call: 'Asked not to be called again (number blocked)', no_answer: 'No answer' };
+let pr = null;
+
+function prLine(html) { $('prThread').insertAdjacentHTML('beforeend', html); $('prThread').scrollTop = $('prThread').scrollHeight; }
+async function practiceTurn(heard) {
+  $('prSend').disabled = true; pr.busy = true;
+  const call = pr, opening = !pr.state;
+  try {
+    const r = await api(`/api/leads/${pr.id}/practice`, pr.state ? { state: pr.state, lastSaid: pr.lastSaid, heard, voice: pr.voice || undefined } : { voice: $('prVoice').value || pr.voice || undefined, name: pr.name || undefined });
+    if (pr !== call) return; // started over while this answer was on its way
+    if (heard) $('prThread').lastElementChild.querySelector('.meta').textContent = `You, as the owner · heard as ${HEARD_AS[r.understood] ?? r.understood}`;
+    if (r.facts) setHtml($('prFactList'), r.facts.map((f) => `<li>${esc(f)}</li>`).join(''));
+    if (!pr.state) { pr.voice = r.voice; $('prWho').textContent = `Calling as ${r.state.name}${r.voice ? `, in the voice ${cap(r.voice)}` : ''}${r.preparing > 8 ? '. First call in this voice: its lines are being prepared, so answers can lag for a minute' : ''}`; }
+    pr.state = r.state; pr.lastSaid = r.say;
+    if (r.say) prLine(`<div class="bubble in"><span class="meta">AI caller</span>${esc(r.say)}</div>`);
+    else prLine('<div class="ch-note">The AI hangs up without leaving a message.</div>');
+    stopSpeaking();
+    if (r.say && $('prAloud').checked && r.clips?.length) {
+      if (opening) await new Promise((done) => setTimeout(done, Math.max(0, ringEnds - Date.now()))); // let the ring finish
+      if (pr !== call) return;
+      playClips(r.clips);
+    }
+    else {
+      stopRing();
+      if (r.say && $('prAloud').checked && window.speechSynthesis) speechSynthesis.speak(new SpeechSynthesisUtterance(r.say)); // no voice on this computer yet: the browser's own
+    }
+    if (r.state.step === 'done') {
+      prLine(`<div class="ch-note">Call over. On a real call this would be recorded as: ${esc(CALL_ENDS[r.state.result])}${r.state.email ? `, email ${esc(r.state.email)}` : ''}${r.state.note ? `. Note: ${esc(r.state.note)}` : ''}</div>`);
+      $('prHeard').disabled = true; stopTalking();
+    } else { $('prSend').disabled = false; if (!mic) $('prHeard').focus(); }
+  } catch (e) { stopRing(); fail(e); $('prSend').disabled = false; }
+  finally { call.busy = false; }
+}
+function startPractice(again = false) {
+  // Start over keeps the caller (voice and name), so its opening is already made and plays at once; a voice picked in the list wins.
+  const keep = again === true && pr ? { voice: pr.voice, name: pr.state?.name ?? pr.name } : nextCaller?.id === callId && nextCaller.name ? nextCaller : {};
+  const l = callLeads.find((x) => x.id === callId);
+  if (!l) return toast('Pick a business on the call list first. Use "Find businesses to call" if the list is empty.');
+  if (blocked('ai')) return toast(blocked('ai').text, { kind: 'error' });
+  pr = { id: l.id, state: null, lastSaid: '', voice: keep.voice ?? null, name: keep.name ?? null, busy: false };
+  if (mic) mic.fresh = true;
+  $('prTitle').textContent = `Practice call: ${l.business_name}`;
+  $('prThread').innerHTML = ''; $('prWho').textContent = 'Ringing…'; ringEnds = 0;
+  renderSliders();
+  loadVoice().catch(() => {});
+  $('prHeard').disabled = false; $('prHeard').value = '';
+  if (!$('practice').open) $('practice').showModal();
+  // Still inside the click: the browser lets this page play sound from here on, however long the first line takes to make.
+  stopSpeaking(); player.el.src = SILENT; player.el.play().catch(() => {});
+  if ($('prAloud').checked) startRing();
+  practiceTurn('');
+}
+$('prAgain').onclick = () => startPractice(true);
+
+// Voice settings, inside the practice call so they can be tuned while listening. Saved with the other settings (shared).
+const VOICE_SLIDERS = [
+  ['CALLER_SPEED', 'How fast it talks', 0.8, 1.3, 0.05, 1, (v) => `${Number(v).toFixed(2)}×`],
+  ['CALLER_WAIT_MS', 'Wait after someone stops talking before it answers (shorter is snappier, but can cut people off)', 200, 1500, 50, 500],
+  ['CALLER_EMAIL_WAIT_MS', 'Extra wait while someone spells an email address', 0, 3000, 100, 900],
+  ['CALLER_INTERRUPT_MS', 'How long you must talk over it before it stops (shorter stops sooner, but noise will too)', 100, 1000, 50, 250],
+  ['CALLER_HEARING', 'How sure it must be a sound is a voice (raise it in a noisy room)', 0.2, 0.9, 0.05, 0.5, (v) => `${Math.round(v * 100)}%`],
+  ['CALLER_VARIATION', 'Voices you added only: how much the voice changes from line to line (lower is steadier but flatter; the lines are made again after a change)', 0.1, 0.9, 0.05, 0.7, (v) => Number(v).toFixed(2)],
+];
+const seconds = (ms) => `${(ms / 1000).toFixed(2)} s`;
+function renderSliders() {
+  setHtml($('prSliders'), VOICE_SLIDERS.map(([key, label, min, max, step, byDefault, show = seconds]) => {
+    const v = setup.values[key] || byDefault;
+    return `<label class="field"><span style="display:flex;gap:8px"><span style="flex:1">${label}</span><output>${show(v)}</output></span><input type="range" name="${key}" min="${min}" max="${max}" step="${step}" value="${esc(v)}"></label>`;
+  }).join(''));
+}
+async function saveVoiceSettings(values) {
+  try { setup = await api('/api/settings', values); } catch (e) { return fail(e); }
+  if (mic) mic.fresh = true; // the listening settings take hold from the next tenth of a second
+  // A new variation means new clips: start making this call's lines again in the background.
+  if ('CALLER_VARIATION' in values && pr?.voice) api(`/api/leads/${pr.id}/practice`, { prepare: true, voice: pr.voice, name: pr.state?.name ?? pr.name ?? undefined }).catch(() => {});
+}
+$('prSliders').oninput = (e) => {
+  const row = VOICE_SLIDERS.find(([key]) => key === e.target.name);
+  if (!row) return;
+  e.target.closest('label').querySelector('output').textContent = (row[6] ?? seconds)(e.target.value);
+  if (row[0] === 'CALLER_SPEED') player.el.defaultPlaybackRate = player.el.playbackRate = Number(e.target.value); // heard at once
+};
+$('prSliders').onchange = (e) => { if (e.target.type === 'range') saveVoiceSettings({ [e.target.name]: e.target.value }); };
+$('prDefaults').onclick = async () => {
+  player.el.defaultPlaybackRate = player.el.playbackRate = 1;
+  await saveVoiceSettings(Object.fromEntries(VOICE_SLIDERS.map(([key, , , , , byDefault]) => [key, String(byDefault)])));
+  for (const [key, , , , , byDefault, show = seconds] of VOICE_SLIDERS) {
+    const el = $('prSliders').querySelector(`[name=${key}]`);
+    el.value = byDefault;
+    el.closest('label').querySelector('output').textContent = show(byDefault);
+  }
+  toast('Voice settings back to the defaults.');
+};
+$('practice').addEventListener('close', () => { stopRing(); stopSpeaking(); stopTalking(); pr = null; });
+
+// ---- The AI caller's voice: speaking its lines, hearing the answer live, and the voices this computer has -----
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+let voice = { ready: false, voices: [], voice: '', name: '' };
+// One sound element for the whole call, first played inside a click, so later lines are never blocked as autoplay.
+const player = { queue: [], audio: null, held: false, el: new Audio() };
+const SILENT = (() => {
+  const n = 800, v = new DataView(new ArrayBuffer(44 + n * 2));
+  const tag = (at, t) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+  tag(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); tag(8, 'WAVE'); tag(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tag(36, 'data'); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' }));
+})();
+function playClips(urls) {
+  player.queue = urls.slice();
+  const a = player.el;
+  const next = () => {
+    const url = player.queue.shift();
+    if (!url) { player.audio = null; return; }
+    player.audio = a;
+    a.onended = a.onerror = () => { if (player.audio === a) next(); };
+    a.onplaying = stopRing;
+    a.src = url;
+    // shortcut: the pace (Settings) is applied as the page plays a line, keeping its pitch, because this voice engine ignores
+    // its own speed setting; a phone line will need the same stretch done on the computer before the sound is sent.
+    a.defaultPlaybackRate = a.playbackRate = Number(setup?.values?.CALLER_SPEED) || 1;
+    a.play().catch((e) => {
+      if (e.name !== 'NotAllowedError') return;
+      stopRing();
+      toast('The browser held back the sound.', { action: { label: 'Play it', fn: () => a.play() } });
+    });
+  };
+  next();
+}
+function stopSpeaking() { player.queue = []; player.held = false; player.audio?.pause(); player.audio = null; window.speechSynthesis?.cancel(); }
+// A phone ringing while the first line is made: on a real call that is the time the line rings before someone picks up.
+let ring = null, ringEnds = 0;
+function startRing() {
+  stopRing();
+  try {
+    const ctx = new AudioContext(), gain = ctx.createGain();
+    gain.gain.value = 0;
+    gain.connect(ctx.destination);
+    for (const hz of [440, 480]) { const o = ctx.createOscillator(); o.frequency.value = hz; o.connect(gain); o.start(); }
+    gain.gain.setValueAtTime(0.05, ctx.currentTime + 0.2); // one ring, then the AI picks up (or keeps quiet until its line is ready)
+    gain.gain.setValueAtTime(0, ctx.currentTime + 2.2);
+    ringEnds = Date.now() + 2400;
+    ring = ctx;
+  } catch { ring = null; }
+}
+function stopRing() { ring?.close().catch(() => {}); ring = null; }
+
+// The microphone, a tenth of a second at a time (1,600 samples whatever the rate, as 16-bit numbers).
+const MIC = URL.createObjectURL(new Blob([`registerProcessor('mic', class extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = new Int16Array(1600); this.n = 0; }
+  process(inputs) {
+    const x = inputs[0][0];
+    if (x) for (let i = 0; i < x.length; i++) { this.buf[this.n++] = Math.max(-1, Math.min(1, x[i])) * 32767; if (this.n === 1600) { this.port.postMessage(this.buf.slice()); this.n = 0; } }
+    return true;
+  }
+});`], { type: 'text/javascript' }));
+async function openMic(sampleRate, cleanUp, onChunk) {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('The microphone only works when Lead Engine is opened on this computer itself.');
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: cleanUp, noiseSuppression: cleanUp, channelCount: 1 } }); }
+  catch { throw new Error('The microphone could not be opened. Allow it for this page (the icon in the address bar), then try again.'); }
+  const ctx = new AudioContext({ sampleRate });
+  await ctx.audioWorklet.addModule(MIC);
+  const node = new AudioWorkletNode(ctx, 'mic');
+  node.port.onmessage = (e) => onChunk(e.data);
+  ctx.createMediaStreamSource(stream).connect(node);
+  return { close() { node.port.onmessage = null; stream.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {}); } };
+}
+async function sendSamples(path, samples) {
+  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: samples });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Something went wrong (${res.status}).`);
+  return data;
+}
+
+// Live talking. The app says when someone is speaking (the AI stops mid-sentence to listen) and what they said once they stop.
+let mic = null;
+const plain = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+async function heardChunk(chunk) {
+  if (!mic || !pr || !pr.state || pr.state.step === 'done') return;
+  const flags = `${mic.fresh ? 'start&' : ''}${pr.state.step === 'email' ? 'patient' : ''}`; // an address is dictated in pieces: wait longer
+  mic.fresh = false;
+  let r;
+  try { r = await sendSamples(`/api/voice/listen?${flags}`, chunk); } catch (e) { stopTalking(); return fail(e); }
+  if (!mic || !pr) return;
+  if (r.speaking && player.audio && !player.audio.paused) { player.audio.pause(); player.held = true; }
+  // The AI's own voice coming back through the speakers is not an answer.
+  const echo = r.heard && plain(r.heard).length > 8 && plain(pr.lastSaid).includes(plain(r.heard));
+  if (r.heard && !echo && !pr.busy) {
+    stopSpeaking();
+    prLine(`<div class="bubble out"><span class="meta">You, as the owner</span>${esc(r.heard)}</div>`);
+    practiceTurn(r.heard);
+  } else if (!r.speaking && player.held) { player.held = false; player.audio?.play().catch(() => {}); } // it was only a noise: carry on
+}
+async function startTalking() {
+  if (!voice.ready) return toast('The voice is not on this computer yet.', { action: { label: 'Open Voices', fn: openVoices } });
+  try {
+    let queue = Promise.resolve();
+    const m = await openMic(16000, true, (chunk) => { queue = queue.then(() => heardChunk(chunk)); });
+    mic = { ...m, fresh: true };
+    $('prTalk').setAttribute('aria-pressed', 'true'); $('prTalk').textContent = 'Listening. Press to stop';
+  } catch (e) { fail(e); }
+}
+function stopTalking() {
+  mic?.close(); mic = null;
+  $('prTalk').setAttribute('aria-pressed', 'false'); $('prTalk').textContent = 'Talk';
+}
+$('prTalk').onclick = () => (mic ? stopTalking() : startTalking());
+
+async function loadVoice() {
+  voice = await api('/api/voice');
+  const options = (picked, first = 'A different voice each call') => `<option value="">${first}</option>${voice.voices.map((v) => `<option value="${esc(v.id)}"${v.id === picked ? ' selected' : ''}>${esc(cap(v.id))}${v.mine ? ' (added here)' : ''}</option>`).join('')}`;
+  setHtml($('prVoice'), options($('prVoice').value, 'The voice set under Voices'));
+  setHtml($('voVoice'), options(voice.voice));
+  if (document.activeElement !== $('voName')) $('voName').value = voice.name;
+  setHtml($('voSetup'), voice.ready ? '' : '<div class="banner warn"><div>The voice is not on this computer yet. It is a one-time download of about 1.3 GB and then works without the internet.</div><button class="btn sm primary" id="voGet">Download it</button></div>');
+  setHtml($('voList'), voice.voices.map((v) => `<div class="vo-row"><b>${esc(cap(v.id))}</b><span class="muted">${v.mine ? 'Added on this computer' : 'Built in'}</span><button class="btn sm" data-hear="${esc(v.id)}">Hear it</button>${v.mine ? `<button class="btn sm" data-drop="${esc(v.id)}">Remove</button>` : ''}</div>`).join(''));
+}
+function openVoices() { loadVoice().catch(fail); if (!$('voices').open) $('voices').showModal(); }
+document.addEventListener('click', (e) => { if (e.target.closest('[data-voices]')) openVoices(); });
+const saveVoiceChoice = async () => {
+  try { setup = await api('/api/settings', { CALLER_VOICE: $('voVoice').value, CALLER_NAME: $('voName').value.trim() }); await loadVoice(); toast('Saved.'); } catch (e) { fail(e); }
+};
+$('voVoice').onchange = saveVoiceChoice;
+$('voName').onchange = saveVoiceChoice;
+$('voices').addEventListener('click', async (e) => {
+  const hear = e.target.closest('[data-hear]')?.dataset.hear;
+  const drop = e.target.closest('[data-drop]')?.dataset.drop;
+  if (e.target.id === 'voGet') { $('voices').close(); if ($('practice').open) $('practice').close(); return run({ cmd: 'voice-setup' }); }
+  if (hear) { stopSpeaking(); return playClips([`/api/voice/say?voice=${encodeURIComponent(hear)}&text=${encodeURIComponent('Hi, this is an AI assistant calling for Davis Bint of Bint and Associates. Is the owner or a manager available?')}`]); }
+  if (drop && await ask({ title: `Remove the voice ${cap(drop)}?`, text: 'The recording and everything spoken in it are deleted from this computer.', ok: 'Remove', danger: true })) {
+    try { await api('/api/voice/remove', { voice: drop }); await loadVoice(); } catch (err) { fail(err); }
+  }
+});
+$('voices').addEventListener('close', stopSpeaking);
+async function addVoice(samples, rate) {
+  await sendSamples(`/api/voice/add?name=${encodeURIComponent($('voNew').value.trim())}&rate=${rate}&consent=${$('voConsent').checked ? 'yes' : 'no'}`, samples);
+  $('voNew').value = ''; $('voConsent').checked = false;
+  await loadVoice();
+  toast('Voice added. Press "Hear it" to listen to it.');
+}
+const voiceFormOk = () => ($('voNew').value.trim() ? ($('voConsent').checked ? true : (toast('Tick the box first: a voice may only be copied with the speaker\'s permission.', { kind: 'error' }), false)) : (toast('Give the voice a name first.', { kind: 'error' }), false));
+$('voRecord').onclick = async () => {
+  if (!voiceFormOk()) return;
+  const chunks = [];
+  let m;
+  try { m = await openMic(24000, false, (chunk) => chunks.push(chunk)); } catch (e) { return fail(e); }
+  $('voRead').hidden = false; $('voRecord').disabled = true;
+  for (let left = 20; left > 0; left--) { $('voRecord').textContent = `Recording: ${left} s left`; await new Promise((done) => setTimeout(done, 1000)); }
+  m.close();
+  $('voRead').hidden = true; $('voRecord').disabled = false; $('voRecord').textContent = 'Record 20 seconds';
+  const all = new Int16Array(chunks.length * 1600);
+  chunks.forEach((c, i) => all.set(c, i * 1600));
+  try { await addVoice(all, 24000); } catch (e) { fail(e); }
+};
+$('voPick').onclick = () => { if (voiceFormOk()) $('voFile').click(); };
+$('voFile').onchange = async () => {
+  const file = $('voFile').files[0];
+  $('voFile').value = '';
+  if (!file) return;
+  try {
+    const ctx = new AudioContext({ sampleRate: 24000 });
+    const audio = await ctx.decodeAudioData(await file.arrayBuffer()).finally(() => ctx.close());
+    const first = audio.getChannelData(0).subarray(0, 24000 * 60); // the first minute, one channel
+    await addVoice(Int16Array.from(first, (v) => Math.max(-1, Math.min(1, v)) * 32767), 24000);
+  } catch (e) { fail(e.name === 'EncodingError' ? new Error('That file could not be read as a sound recording. Try an MP3, M4A or WAV file.') : e); }
+};
+$('prForm').onsubmit = (e) => {
+  e.preventDefault();
+  const heard = $('prHeard').value.trim();
+  if (!heard || !pr || pr.state?.step === 'done') return;
+  $('prHeard').value = '';
+  prLine(`<div class="bubble out"><span class="meta">You, as the owner</span>${esc(heard)}</div>`);
+  practiceTurn(heard);
+};
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-close]')) e.target.closest('dialog').close();
+  if (!e.target.closest('#more')) $('more').open = false;
+  for (const id of ['find', 'results']) if (e.target === $(id)) $(id).close(); // click on the backdrop
+});
+
+loadLeads().then(() => showPage(page, false)).then(poll).catch(fail);
+loadSetup().catch(fail);
+setInterval(poll, 1500);
+setInterval(() => { if (!job?.running) loadLeads().catch(() => {}); }, 15000);
+setInterval(() => loadSetup().catch(() => {}), 120000);
+</script>
+</body>
+</html>
